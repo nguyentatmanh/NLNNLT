@@ -1,0 +1,3078 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg:#0b1220; --card:#111a2e; --muted:#93a4c7; --text:#e9eefc;
+      --accent:#3aa0ff; --good:#35d07f; --bad:#ff5c73;
+      --border:rgba(255,255,255,.12); --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:16px; --pad:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans); color:var(--text); line-height:1.45;
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(58,160,255,.16), transparent 55%),
+        radial-gradient(1000px 700px at 80% 20%, rgba(53,208,127,.12), transparent 55%),
+        var(--bg);
+    }
+    .wrap{max-width:1160px; margin:0 auto; padding:22px 16px 50px;}
+    header{display:flex; gap:14px; align-items:flex-start; justify-content:space-between; margin:6px 0 18px; flex-wrap:wrap}
+    .title h1{margin:0; font-size:20px; letter-spacing:.2px}
+    .title p{margin:6px 0 0; color:var(--muted); font-size:13px}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px; border:1px solid var(--border);
+      border-radius:999px; background:rgba(255,255,255,.04);
+      box-shadow:var(--shadow); font-size:12px; color:var(--muted); user-select:none;
+      white-space:nowrap;
+    }
+    .pill b{color:var(--text); font-weight:600}
+    .grid{display:grid; grid-template-columns:1fr; gap:14px;}
+    @media (min-width:1040px){.grid{grid-template-columns:1.25fr .75fr;}}
+    .card{background:rgba(17,26,46,.92); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;}
+    .card .hd{padding:var(--pad); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap}
+    .card .hd h2{margin:0; font-size:14px; font-weight:650}
+    .card .bd{padding:var(--pad)}
+    .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+    .col{display:flex; flex-direction:column; gap:8px}
+    label{font-size:13px; color:var(--muted)}
+    input[type="number"], select{
+      width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border);
+      background:rgba(255,255,255,.05); color:var(--text); outline:none;
+    }
+    input[type="checkbox"], input[type="radio"]{transform:translateY(1px)}
+    .btn{
+      appearance:none; border:1px solid var(--border); background:rgba(255,255,255,.06); color:var(--text);
+      padding:10px 12px; border-radius:12px; cursor:pointer; font-weight:600;
+    }
+    .btn:hover{background:rgba(255,255,255,.10)}
+    .btn.primary{border-color:rgba(58,160,255,.55); background:rgba(58,160,255,.16)}
+    .btn.primary:hover{background:rgba(58,160,255,.24)}
+    .btn.good{border-color:rgba(53,208,127,.55); background:rgba(53,208,127,.14)}
+    .btn.warn{border-color:rgba(255,196,92,.55); background:rgba(255,196,92,.12)}
+    .btn:disabled{opacity:.5; cursor:not-allowed}
+    .muted{color:var(--muted)}
+    .kpi{display:flex; gap:10px; flex-wrap:wrap}
+    .kpi .pill{box-shadow:none; background:rgba(255,255,255,.03)}
+    .hr{height:1px; background:var(--border); margin:12px 0}
+    .tags{display:flex; gap:8px; flex-wrap:wrap}
+    .tag{font-size:12px; padding:6px 8px; border:1px solid var(--border); border-radius:999px; color:var(--muted); background:rgba(255,255,255,.03);}
+    .qtext{font-size:16px; margin:0 0 10px; letter-spacing:.1px}
+    .code{
+      font-family:var(--mono); font-size:13px; color:var(--text);
+      background:rgba(0,0,0,.25); border:1px solid var(--border);
+      border-radius:12px; padding:12px; white-space:pre; overflow:auto; margin:10px 0;
+    }
+    .opt{
+      display:flex; gap:10px; align-items:flex-start;
+      padding:10px 10px; border-radius:12px; border:1px solid var(--border);
+      background:rgba(255,255,255,.03); cursor:pointer; margin:8px 0;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .opt:hover{background:rgba(255,255,255,.06)}
+    .opt input{margin-top:3px}
+    .opt .lbl{flex:1}
+    .opt .lbl .key{font-family:var(--mono); font-size:12px; color:var(--muted); margin-right:8px}
+    .opt.correct{border-color:rgba(53,208,127,.55); background:rgba(53,208,127,.10)}
+    .opt.wrong{border-color:rgba(255,92,115,.55); background:rgba(255,92,115,.10)}
+    .feedback{
+      border:1px solid var(--border); border-radius:12px; padding:12px;
+      background:rgba(255,255,255,.03); margin-top:10px;
+    }
+    .feedback .status{font-weight:800; letter-spacing:.2px; margin-bottom:6px}
+    .feedback.good .status{color:var(--good)}
+    .feedback.bad .status{color:var(--bad)}
+    .feedback .exp{color:var(--muted); font-size:13px}
+    .small{font-size:12px}
+    .review-item{border:1px solid var(--border); border-radius:14px; padding:12px; background:rgba(255,255,255,.03); margin:10px 0;}
+    .review-item h4{margin:0 0 6px; font-size:14px}
+    .review-item .meta{color:var(--muted); font-size:12px; margin-bottom:8px}
+    .review-item .ans{font-size:13px}
+    .review-item .ans b{color:var(--text)}
+    .footer-note{color:var(--muted); font-size:12px; margin-top:10px}
+    .hide{display:none !important}
+    .mono{font-family:var(--mono)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Ôn thi trắc nghiệm NNLT – Nguyễn Tất Mạnh STK Vietcombank 9384222614</h1>
+      </div>
+      <div class="row">
+        <div class="pill"><b>Offline</b><span class="muted">/ lưu tiến độ (localStorage)</span></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="hd">
+          <h2 id="mainTitle">Thiết lập</h2>
+          <div class="kpi">
+            <span class="pill"><span class="muted">Tổng ngân hàng:</span> <b id="bankCount">0</b></span>
+            <span class="pill"><span class="muted">Đang chọn:</span> <b id="pickCount">0</b></span>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div id="setup">
+            <div class="row" style="gap:12px">
+              <div style="flex:1; min-width:280px" class="col">
+                <label for="mode">Chế độ</label>
+                <select id="mode">
+                  <option value="practice">Luyện tập (chấm ngay / xem giải thích)</option>
+                  <option value="exam">Thi thử (có đồng hồ, chấm điểm cuối bài)</option>
+                </select>
+              </div>
+              <div style="width:210px" class="col">
+                <label for="numQs">Số câu</label>
+                <input id="numQs" type="number" min="5" step="1" value="60" />
+              </div>
+              <div style="width:210px" class="col">
+                <label for="minutes">Thời gian (phút)</label>
+                <input id="minutes" type="number" min="1" step="1" value="50" />
+              </div>
+              <div style="width:210px" class="col">
+                <label for="maxPoints">Thang điểm</label>
+                <input id="maxPoints" type="number" min="1" step="1" value="10" />
+              </div>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="row">
+              <label style="display:flex; gap:10px; align-items:center">
+                <input id="shuffle" type="checkbox" checked />
+                Random câu & tráo đáp án
+              </label>
+              <label style="display:flex; gap:10px; align-items:center">
+                <input id="persist" type="checkbox" checked />
+                Lưu tiến độ
+              </label>
+              <label style="display:flex; gap:10px; align-items:center">
+                <input id="instant" type="checkbox" checked />
+                Chấm ngay khi chọn đáp án
+              </label>
+              <label style="display:flex; gap:10px; align-items:center">
+                <input id="strictMulti" type="checkbox" checked />
+                Câu nhiều đáp án: đúng khi chọn đúng đủ & không chọn dư
+              </label>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="col">
+              <label>Chọn phạm vi (chia đều theo mục đã chọn)</label>
+              <div class="tags" id="chapterPicker"></div>
+              <div class="footer-note">Chế độ “Thi chuẩn” sẽ chia đều số câu cho các mục bạn tick. Nếu không đủ câu ở mục nào, hệ thống sẽ tự bù từ mục khác.</div>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="row" style="justify-content:space-between">
+              <button class="btn" id="btnClear">Xóa tiến độ</button>
+              <div class="row">
+                <button class="btn" id="btnPreview">Xem ngân hàng</button>
+                <button class="btn warn" id="btnStandard">Thi chuẩn: 60 câu · 10 điểm · 50 phút</button>
+                <button class="btn primary" id="btnStart">Bắt đầu</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="quiz" class="hide">
+            <div class="row" style="justify-content:space-between; gap:12px; margin-bottom:10px">
+              <div class="kpi">
+                <span class="pill"><span class="muted">Câu</span> <b id="qPos">1</b>/<b id="qTotal">1</b></span>
+                <span class="pill"><span class="muted">Đúng</span> <b id="kpiCorrect">0</b></span>
+                <span class="pill"><span class="muted">Điểm</span> <b id="kpiPoints">0.00</b>/<b id="kpiMaxPoints">10</b></span>
+                <span class="pill" id="timerPill" class="hide"><span class="muted">Còn lại</span> <b id="timer">--:--</b></span>
+              </div>
+              <button class="btn" id="btnExit">Thoát</button>
+            </div>
+
+            <div class="tags" id="qTags"></div>
+            <p class="qtext" id="qText"></p>
+            <div id="qCode" class="code hide"></div>
+            <div class="muted small" id="qTypeHint"></div>
+
+            <div id="options"></div>
+
+            <div id="feedback" class="feedback hide"></div>
+
+            <div class="row" style="justify-content:space-between; margin-top:12px">
+              <button class="btn" id="btnPrev">Trước</button>
+              <div class="row">
+                <button class="btn primary" id="btnNext">Tiếp</button>
+                <button class="btn good" id="btnFinish">Nộp bài</button>
+              </div>
+            </div>
+
+            <p class="footer-note small" id="navHint"></p>
+          </div>
+
+          <div id="result" class="hide">
+            <div class="row" style="justify-content:space-between; gap:12px">
+              <div>
+                <h3 style="margin:0 0 4px">Kết quả</h3>
+                <div class="muted small" id="resultMeta"></div>
+              </div>
+              <div class="row">
+                <button class="btn" id="btnBackSetup">Về thiết lập</button>
+                <button class="btn primary" id="btnRestart">Làm lại</button>
+              </div>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="kpi">
+              <span class="pill"><span class="muted">Điểm</span> <b id="scoreLine">0.00</b>/<b id="scoreMax">10</b></span>
+              <span class="pill"><span class="muted">Đúng</span> <b id="scoreCorrect">0</b>/<b id="scoreTotal">0</b></span>
+              <span class="pill"><span class="muted">Tỷ lệ</span> <b id="scorePct">0%</b></span>
+              <span class="pill"><span class="muted">Thời gian</span> <b id="timeSpent">--:--</b></span>
+            </div>
+
+            <div class="hr"></div>
+
+            <div id="review"></div>
+
+            <p class="footer-note">Toàn bộ dữ liệu nằm trong file này; bạn có thể chia sẻ/đổi câu bằng cách chỉnh các BANK_* ở phần script.</p>
+          </div>
+
+          <div id="bank" class="hide">
+            <div class="row" style="justify-content:space-between; gap:12px">
+              <div>
+                <h3 style="margin:0 0 4px">Ngân hàng câu hỏi (xem nhanh)</h3>
+                <div class="muted small">Chỉ hiển thị câu + đáp án đúng (chưa trộn). Với câu nhiều đáp án: hiển thị danh sách đáp án đúng.</div>
+              </div>
+              <button class="btn" id="btnBackFromBank">Quay lại</button>
+            </div>
+            <div class="hr"></div>
+            <div id="bankList"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="card">
+        <div class="hd"><h2>Hướng dẫn nhanh</h2></div>
+        <div class="bd">
+          <div class="muted" style="font-size:13px">
+            <ul style="margin:0; padding-left:18px">
+              <li><b>Chấm ngay</b>: chọn đáp án sẽ hiện đúng/sai + giải thích (nếu có).</li>
+              <li><b>Thi chuẩn</b>: 60 câu · 10 điểm · 50 phút · random & chia đều theo mục bạn tick.</li>
+              <li><b>Câu nhiều đáp án</b>: tick nhiều lựa chọn; mặc định chấm “đúng đủ, không dư”.</li>
+              <li>Phím tắt: <span class="mono">←</span>/<span class="mono">→</span> để chuyển câu.</li>
+            </ul>
+            <div class="hr"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+/* =========================================================
+   0) NGÂN HÀNG – NẠP TỪ CÁC FILE TRƯỚC (GỘP)
+   ========================================================= */
+const BANK_CH1 = [
+  // Khái niệm
+  {id:"Q01", tag:["Khái niệm"], text:"Trong chương này, “lập trình” được định nghĩa gần nhất là gì?", options:[
+    "Thao tác thiết kế phần cứng để chạy chương trình",
+    "Thao tác “viết mã” nhằm kiến tạo chương trình máy tính thông qua ngôn ngữ lập trình",
+    "Thao tác tối ưu hoá hệ điều hành để tăng hiệu năng",
+    "Thao tác kết nối mạng để truyền dữ liệu"
+  ], answer:1, explain:"Lập trình là thao tác “viết mã” để kiến tạo chương trình máy tính thông qua ngôn ngữ lập trình."},
+
+  {id:"Q02", tag:["Khái niệm"], text:"“Chương trình” (program) theo slide được hiểu là:", options:[
+    "Một tập các tệp nhị phân đã biên dịch",
+    "Một chuỗi các chỉ thị lần lượt (mã nguồn) mà máy tính phải tuân theo",
+    "Một mô hình dữ liệu biểu diễn bằng ERD",
+    "Một bản thiết kế giao diện người dùng (UI)"
+  ], answer:1, explain:"Chương trình bao gồm một chuỗi các chỉ thị (mã nguồn) mà máy tính phải tuân theo."},
+
+  {id:"Q03", tag:["Khái niệm"], text:"Một ngôn ngữ lập trình (NNLT) được mô tả là có:", options:[
+    "Từ vựng, cú pháp và ngữ nghĩa",
+    "Chỉ cú pháp",
+    "Chỉ từ vựng và từ khóa",
+    "Chỉ ngữ nghĩa"
+  ], answer:0, explain:"Slide nêu NNLT có từ vựng, cú pháp và ngữ nghĩa (gắn với trình biên dịch/thông dịch)."},
+
+  {id:"Q04", tag:["Khái niệm"], text:"Ngôn ngữ máy (machine language) được mô tả là:", options:[
+    "Ngôn ngữ gần giống tiếng Anh",
+    "Ngôn ngữ nhị phân",
+    "Hợp ngữ (assembly)",
+    "Ngôn ngữ đánh dấu (markup)"
+  ], answer:1, explain:"Slide ghi: Ngôn ngữ máy là ngôn ngữ nhị phân."},
+
+  {id:"Q05", tag:["Khái niệm"], text:"Hợp ngữ (assembly language) thuộc nhóm nào theo slide?", options:[
+    "Ngôn ngữ cấp rất cao",
+    "Ngôn ngữ cấp thấp",
+    "Ngôn ngữ đánh dấu",
+    "Ngôn ngữ hướng đối tượng"
+  ], answer:1, explain:"Slide ghi “Hợp ngữ (assembly language) – NN cấp thấp”."},
+
+  // Lĩnh vực ứng dụng
+  {id:"Q06", tag:["Ứng dụng"], text:"Theo slide, nhóm ngôn ngữ nào phù hợp cho nghiên cứu khoa học?", options:[
+    "Fortran, C, Matlab, R, Python",
+    "C, C++",
+    "Java, C#",
+    "JavaScript, HTML, PHP"
+  ], answer:0, explain:"Lĩnh vực nghiên cứu khoa học: Fortran, C, Matlab, R, Python."},
+
+  {id:"Q07", tag:["Ứng dụng"], text:"Theo slide, lập trình hệ thống thường dùng:", options:[
+    "Python, R",
+    "C, C++",
+    "JavaScript, PHP",
+    "LISP, Prolog"
+  ], answer:1, explain:"Slide nêu: Lập trình hệ thống: C, C++."},
+
+  {id:"Q08", tag:["Ứng dụng"], text:"Theo slide, lập trình Web thường dùng:", options:[
+    "JavaScript, HTML, PHP",
+    "C, C++",
+    "Fortran, Matlab",
+    "Prolog, Ada"
+  ], answer:0, explain:"Slide nêu: Lập trình Web: JavaScript, HTML, PHP, …"},
+
+  // Tiêu chí đánh giá – Readability
+  {id:"Q09", tag:["Tiêu chí đánh giá"], text:"“Dễ đọc (readability)” được mô tả là:", options:[
+    "Khả năng chạy nhanh trên phần cứng yếu",
+    "Sự dễ dàng đọc hiểu một chương trình",
+    "Khả năng giảm chi phí cài đặt",
+    "Khả năng viết ít dòng code nhất"
+  ], answer:1, explain:"Slide: Dễ đọc là sự dễ dàng đọc hiểu một chương trình."},
+
+  {id:"Q10", tag:["Tiêu chí đánh giá"], text:"Ví dụ nào trong các lựa chọn sau được dùng để minh hoạ tiêu chí “sự giản dị (simplicity)” về mặt cú pháp/biểu đạt?", options:[
+    "if-else và switch-case",
+    "count = count + 1, count += 1, count++, ++count",
+    "try-catch và throw",
+    "class và interface"
+  ], answer:1, explain:"Slide đưa ví dụ nhiều cách tăng biến đếm để nói về mức độ “giản dị”/ít thành phần cơ sở."},
+
+  {id:"Q11", tag:["Tiêu chí đánh giá"], text:"Trong các yếu tố sau, yếu tố nào thuộc nhóm hỗ trợ “dễ đọc” theo slide?", options:[
+    "Cấu trúc điều khiển sáng sủa, dễ hiểu",
+    "Hỗ trợ trừu tượng mạnh",
+    "Xử lý ngoại lệ",
+    "Chi phí bảo trì thấp"
+  ], answer:0, explain:"Slide liệt kê cấu trúc điều khiển rõ ràng giúp tăng readability."},
+
+  {id:"Q12", tag:["Tiêu chí đánh giá"], text:"Theo slide, ví dụ TRUE/FALSE được nêu trong tiêu chí:", options:[
+    "Kiểu và cấu trúc dữ liệu",
+    "Chi phí cài đặt chương trình",
+    "Tính diễn đạt cao",
+    "Lập trình trực quan"
+  ], answer:0, explain:"Slide: Kiểu và cấu trúc dữ liệu (ví dụ TRUE/FALSE) ảnh hưởng readability."},
+
+  // Tiêu chí đánh giá – Writability
+  {id:"Q13", tag:["Tiêu chí đánh giá"], text:"“Dễ viết (writability)” được mô tả là:", options:[
+    "Khả năng sử dụng ngôn ngữ để viết chương trình cho vấn đề nào đó một cách dễ dàng",
+    "Khả năng đọc hiểu chương trình nhanh",
+    "Khả năng giảm lỗi phần cứng",
+    "Khả năng chạy trên mọi hệ điều hành"
+  ], answer:0, explain:"Slide định nghĩa writability là khả năng dùng ngôn ngữ để viết chương trình dễ dàng."},
+
+  {id:"Q14", tag:["Tiêu chí đánh giá"], text:"Theo slide, “tính diễn đạt cao (expressivity)” giúp:", options:[
+    "Làm cho chương trình khó đọc hơn",
+    "Cung cấp công cụ để có thể “nghĩ sao thì viết vậy”",
+    "Giảm hoàn toàn chi phí đào tạo",
+    "Tăng aliasing"
+  ], answer:1, explain:"Slide: tính diễn đạt cao cung cấp công cụ để diễn đạt ý tưởng tự nhiên."},
+
+  {id:"Q15", tag:["Tiêu chí đánh giá"], text:"“Hỗ trợ trừu tượng (abstraction support)” trong slide nhấn mạnh:", options:[
+    "Khả năng định nghĩa và sử dụng cấu trúc/phép toán phức tạp để bỏ qua chi tiết",
+    "Khả năng thao tác bit/byte",
+    "Khả năng kiểm tra kiểu tĩnh",
+    "Khả năng tối ưu hoá bộ nhớ tự động"
+  ], answer:0, explain:"Slide: hỗ trợ trừu tượng cho phép định nghĩa/sử dụng cấu trúc phức tạp để bỏ qua chi tiết."},
+
+  // Tiêu chí đánh giá – Reliability & Cost
+  {id:"Q16", tag:["Tiêu chí đánh giá"], text:"“Độ tin cậy (reliability)” được mô tả là:", options:[
+    "Khả năng tạo chương trình chạy nhanh",
+    "Khả năng hỗ trợ người lập trình tạo chương trình đúng đắn",
+    "Khả năng giảm số dòng code",
+    "Khả năng chạy trên cloud"
+  ], answer:1, explain:"Slide: độ tin cậy là khả năng ngôn ngữ hỗ trợ tạo chương trình đúng đắn."},
+
+  {id:"Q17", tag:["Tiêu chí đánh giá"], text:"Kiểm tra kiểu (type checking) và xử lý ngoại lệ (exception handling) được xếp dưới tiêu chí:", options:[
+    "Dễ đọc",
+    "Dễ viết",
+    "Độ tin cậy",
+    "Phân loại theo mục tiêu"
+  ], answer:2, explain:"Slide liệt kê type checking và exception handling thuộc reliability."},
+
+  {id:"Q18", tag:["Tiêu chí đánh giá"], text:"“Sự lắm tên (aliasing)” theo slide là:", options:[
+    "Có hai hay nhiều tên cùng liên kết tới một ô nhớ",
+    "Viết chương trình bằng nhiều file",
+    "Dùng nhiều IDE khác nhau",
+    "Dùng nhiều hệ điều hành"
+  ], answer:0, explain:"Slide định nghĩa aliasing là nhiều tên liên kết tới cùng một ô nhớ và có thể làm giảm độ tin cậy."},
+
+  {id:"Q19", tag:["Tiêu chí đánh giá"], text:"Trong slide, “chi phí” của một ngôn ngữ được hiểu bao gồm:", options:[
+    "Chỉ tiền bạc",
+    "Chỉ thời gian",
+    "Cả tiền bạc và thời gian",
+    "Chỉ chi phí phần cứng"
+  ], answer:2, explain:"Slide: chi phí được hiểu là cả tiền bạc và thời gian."},
+
+  {id:"Q20", tag:["Tiêu chí đánh giá"], text:"Theo slide, chi phí đào tạo chương trình viên phụ thuộc chủ yếu vào:", options:[
+    "Sự giản dị của ngôn ngữ",
+    "Tính độc lập nền tảng",
+    "Số lượng framework",
+    "Tốc độ thực thi"
+  ], answer:0, explain:"Slide: chi phí đào tạo phụ thuộc vào sự giản dị."},
+
+  // Phân loại
+  {id:"Q21", tag:["Phân loại"], text:"Theo phân loại theo mục tiêu, nhóm “đa dụng” (general-purpose) có ví dụ:", options:[
+    "C, Perl, Python, C++, Java",
+    "AutoLisp, Mathematica",
+    "Ch, Ada",
+    "HTML, XML"
+  ], answer:0, explain:"Slide: Đa dụng như C, Perl, Python, C++, Java, …"},
+
+  {id:"Q22", tag:["Phân loại"], text:"Theo phân loại theo mục tiêu, nhóm “nhúng” (embedded) có ví dụ:", options:[
+    "JavaScript, Cold Fusion",
+    "Ch, Ada",
+    "AutoLisp, Mathematica",
+    "Fortran, R"
+  ], answer:1, explain:"Slide: Nhúng như Ch, Ada, …"},
+
+  {id:"Q23", tag:["Phân loại"], text:"Lập trình hướng đối tượng (OOP) theo slide nhấn mạnh:", options:[
+    "Chương trình chỉ gồm các sự kiện và quy luật đúng/sai",
+    "Xem mọi thứ là đối tượng; giải quyết công việc là quá trình các đối tượng tương tác",
+    "Mọi thứ đều đưa về hàm và gọi đệ quy",
+    "Tập trung vào thao tác bit/byte"
+  ], answer:1, explain:"Slide mô tả OOP: mọi thứ là đối tượng, các đối tượng tương tác."},
+
+  {id:"Q24", tag:["Phân loại"], text:"Lập trình logic theo slide có đặc điểm:", options:[
+    "Cho chương trình biết sẽ làm cái gì, không phải làm như thế nào; câu lệnh đúng hoặc sai",
+    "Luôn bắt buộc dùng con trỏ",
+    "Chỉ dùng cho đồ hoạ",
+    "Luôn cần biên dịch sang bytecode"
+  ], answer:0, explain:"Slide mô tả logic programming là khai báo: nói ‘cái gì’, các câu lệnh đúng/sai."},
+
+  {id:"Q25", tag:["Phân loại"], text:"Ngôn ngữ lập trình hàm trong slide được mô tả là:", options:[
+    "Chỉ hỗ trợ lập trình trực quan",
+    "Toàn bộ lệnh và mọi thứ đưa về hàm; là ngôn ngữ khai báo",
+    "Chỉ dành cho lập trình web",
+    "Chỉ chạy trên máy ảo Java"
+  ], answer:1, explain:"Slide: lập trình hàm đưa mọi thứ về hàm, cũng là declarative language."},
+
+  {id:"Q26", tag:["Phân loại"], text:"Theo slide, ví dụ “ngôn ngữ đánh dấu (markup language)” là:", options:[
+    "HTML",
+    "Visual Basic",
+    "Prolog",
+    "C"
+  ], answer:0, explain:"Slide: Ngôn ngữ đánh dấu: ví dụ HTML."},
+
+  {id:"Q27", tag:["Phân loại"], text:"Theo slide, lập trình trực quan (visual programming) có ví dụ:", options:[
+    "Visual Basic",
+    "Python",
+    "C++",
+    "Perl"
+  ], answer:0, explain:"Slide: Lập trình trực quan – ví dụ Visual Basic."},
+
+  // Một số ngôn ngữ
+  {id:"Q28", tag:["Một số NNLT"], text:"LISP được thiết kế bởi ai và năm nào theo slide?", options:[
+    "Dennis Ritchie, 1972",
+    "John McCarthy, 1959",
+    "Bjarne Stroustrup, 1986",
+    "Sun Microsystems, 1995"
+  ], answer:1, explain:"Slide: LISP do John McCarthy thiết kế năm 1959."},
+
+  {id:"Q29", tag:["Một số NNLT"], text:"Theo slide, C được thiết kế bởi ai và năm nào?", options:[
+    "Alain Colmerauer, 1972",
+    "Dennis Ritchie, 1972",
+    "Bjarne Stroustrup, 1986",
+    "John McCarthy, 1959"
+  ], answer:1, explain:"Slide: C – Dennis Ritchie, 1972."},
+
+  {id:"Q30", tag:["Một số NNLT"], text:"Theo slide, C được xem là “ngôn ngữ cấp trung” vì:", options:[
+    "Cho phép thao tác trên bit, byte và địa chỉ",
+    "Không hỗ trợ con trỏ",
+    "Chỉ hỗ trợ lập trình hàm",
+    "Chỉ dùng cho ứng dụng web"
+  ], answer:0, explain:"Slide: C là ngôn ngữ cấp trung vì cho phép thao tác bit/byte/địa chỉ."},
+
+  {id:"Q31", tag:["Một số NNLT"], text:"PROLOG theo slide gắn với đặc trưng nào?", options:[
+    "Ngôn ngữ mô tả (declarative) cho lập trình luận lý; chương trình gồm sự kiện và quy luật",
+    "Ngôn ngữ hướng đối tượng hoàn toàn",
+    "Ngôn ngữ đánh dấu",
+    "Ngôn ngữ cấp thấp"
+  ], answer:0, explain:"Slide: PROLOG là declarative language cho logic programming; gồm facts & rules."},
+
+  {id:"Q32", tag:["Một số NNLT"], text:"Theo slide, C++ do ai thiết kế và năm nào?", options:[
+    "Dennis Ritchie, 1972",
+    "Bjarne Stroustrup, 1986",
+    "John McCarthy, 1959",
+    "Guido van Rossum, 1991"
+  ], answer:1, explain:"Slide: C++ – Bjarne Stroustrup, 1986."},
+
+  {id:"Q33", tag:["Một số NNLT"], text:"Theo slide, C++ có các tính chất OOP nổi bật:", options:[
+    "Kế thừa, đóng gói, đa hình",
+    "Chỉ có kế thừa",
+    "Chỉ có đóng gói",
+    "Chỉ có đa hình"
+  ], answer:0, explain:"Slide: C++ có kế thừa, đóng gói, đa hình."},
+
+  {id:"Q34", tag:["Một số NNLT"], text:"Theo slide, Java được giới thiệu bởi tổ chức nào và khoảng năm nào?", options:[
+    "Sun Microsystems, 1995",
+    "Microsoft, 2000",
+    "IBM, 1980",
+    "Google, 2010"
+  ], answer:0, explain:"Slide: Java – Sun Microsystems, 1995."},
+
+  {id:"Q35", tag:["Một số NNLT"], text:"Theo slide, điểm nào là “tinh giản” của Java so với C++?", options:[
+    "Không hỗ trợ con trỏ; không hỗ trợ chồng toán tử",
+    "Bắt buộc dùng con trỏ",
+    "Chỉ chạy trên Windows",
+    "Chỉ dành cho AI"
+  ], answer:0, explain:"Slide: Java lược bỏ con trỏ và không hỗ trợ chồng toán tử."},
+
+  {id:"Q36", tag:["Một số NNLT"], text:"JavaScript trong slide được mô tả là:", options:[
+    "Chỉ dùng cho phía máy chủ",
+    "Được thiết kế để tương tác với HTML và CSS; có thể dùng cả client và server",
+    "Ngôn ngữ đánh dấu",
+    "Ngôn ngữ chỉ dùng cho tính toán khoa học"
+  ], answer:1, explain:"Slide: JavaScript tương tác với HTML/CSS và dùng được cả phía client lẫn server."},
+
+  {id:"Q37", tag:["Một số NNLT"], text:"Theo slide, một lý do Python bị đánh giá “khá chậm” là:", options:[
+    "Do luôn biên dịch sang mã máy trực tiếp",
+    "Do hoạt động với trình thông dịch (interpreter)",
+    "Do không có thư viện",
+    "Do không hỗ trợ mã nguồn mở"
+  ], answer:1, explain:"Slide: Python khá chậm do hoạt động với trình thông dịch."},
+
+  {id:"Q38", tag:["Một số NNLT"], text:"Theo slide, PHP chủ yếu được phát triển nhằm:", options:[
+    "Tạo trang web động",
+    "Lập trình hệ điều hành",
+    "Tối ưu GPU",
+    "Xây dựng ngôn ngữ máy mới"
+  ], answer:0, explain:"Slide: PHP là ngôn ngữ mã nguồn mở phát triển cho mục đích tạo ra trang web động."},
+
+  {id:"Q39", tag:["Khái niệm"], text:"Theo slide, “ngôn ngữ cấp cao” có thể kể tới:", options:[
+    "C, C++, Java, PHP, Python",
+    "Chỉ ngôn ngữ máy",
+    "Chỉ hợp ngữ",
+    "Chỉ HTML"
+  ], answer:0, explain:"Slide liệt kê ví dụ ngôn ngữ cấp cao: C, C++, Java, PHP, Python, …"},
+
+  {id:"Q40", tag:["Tiêu chí đánh giá"], text:"Trong tiêu chí “chi phí”, slide liệt kê mục nào sau đây?", options:[
+    "Chi phí bảo trì chương trình",
+    "Chi phí đổi màu giao diện IDE",
+    "Chi phí mua chuột",
+    "Chi phí đổi tên biến"
+  ], answer:0, explain:"Slide: chi phí gồm đào tạo, lập trình, thực hiện, cài đặt, bảo trì."}
+];
+const BANK_CH2 = [
+  // Dữ liệu & đối tượng dữ liệu
+  {id:"C2Q01", tag:["Dữ liệu & ĐTDL"], text:"Theo slide, dữ liệu trong máy tính được lưu trữ và tổ chức chủ yếu dưới dạng:", options:[
+    "Cấu trúc cây và đồ thị",
+    "Bits, bytes, words trong bộ nhớ",
+    "Tệp JSON và XML",
+    "Chỉ dưới dạng chuỗi ký tự"
+  ], answer:1, explain:"Slide mô tả dữ liệu/máy tính được lưu trữ ở bộ nhớ và tổ chức thành bits, bytes, words."},
+
+  {id:"C2Q02", tag:["Dữ liệu & ĐTDL"], text:"Trong ngữ cảnh NNLT, dữ liệu thường được tổ chức phức tạp hơn, ví dụ:", options:[
+    "Số, chuỗi ký tự, mảng, ngăn xếp…",
+    "Chỉ bits",
+    "Chỉ word",
+    "Chỉ các thanh ghi CPU"
+  ], answer:0, explain:"Slide nêu dữ liệu/NNLT tổ chức phức tạp: số, chuỗi ký tự, mảng, ngăn xếp, …"},
+
+  {id:"C2Q03", tag:["Dữ liệu & ĐTDL"], text:"Thuật ngữ “đối tượng dữ liệu” (data objects) trong slide được mô tả gần nhất là:", options:[
+    "Một tập hợp (set) của một hoặc nhiều mẫu dữ liệu",
+    "Chỉ một biến cục bộ",
+    "Một file trên đĩa",
+    "Một class trong OOP"
+  ], answer:0, explain:"Slide định nghĩa data objects là một tập hợp của một hoặc nhiều mẫu dữ liệu."},
+
+  {id:"C2Q04", tag:["Dữ liệu & ĐTDL"], text:"Một đối tượng dữ liệu (ĐTDL) được mô tả là:", options:[
+    "Một thuật toán sắp xếp",
+    "Một vị trí trong bộ nhớ, được đặt tên và có thể lưu trữ giá trị dữ liệu",
+    "Một giao thức mạng",
+    "Một hàm chỉ gồm tham số"
+  ], answer:1, explain:"Slide: ĐTDL là chỗ chứa giá trị dữ liệu – một vị trí trong bộ nhớ, được đặt tên và có thể lưu trữ giá trị."},
+
+  // Phân loại ĐTDL
+  {id:"C2Q05", tag:["Phân loại ĐTDL"], text:"Phân loại ĐTDL dựa trên cấu trúc gồm 2 loại:", options:[
+    "Tĩnh và động",
+    "Sơ cấp (scalar) và có cấu trúc",
+    "Tường minh và ẩn",
+    "Cục bộ và toàn cục"
+  ], answer:1, explain:"Slide: dựa trên cấu trúc có 2 loại: ĐTDL sơ cấp (chứa 1 giá trị đơn) và ĐTDL có cấu trúc (tập hợp dữ liệu khác)."},
+
+  {id:"C2Q06", tag:["Phân loại ĐTDL"], text:"ĐTDL sơ cấp (scalar) theo slide là đối tượng:", options:[
+    "Chứa một giá trị dữ liệu đơn",
+    "Chứa tập hợp các dữ liệu khác",
+    "Luôn là mảng",
+    "Luôn là danh sách liên kết"
+  ], answer:0, explain:"Slide: ĐTDL sơ cấp chứa một giá trị dữ liệu đơn."},
+
+  {id:"C2Q07", tag:["Phân loại ĐTDL"], text:"Phân loại ĐTDL dựa trên nguồn gốc gồm:", options:[
+    "Tường minh (explicit) và ẩn (implicit)",
+    "Sơ cấp và có cấu trúc",
+    "Hướng đối tượng và hướng hàm",
+    "Primitive và Markup"
+  ], answer:0, explain:"Slide: dựa trên nguồn gốc có 2 loại: tường minh (do người dùng khai báo) và ẩn (do hệ thống định nghĩa)."},
+
+  {id:"C2Q08", tag:["Phân loại ĐTDL"], text:"Ví dụ ĐTDL ẩn (implicit) trong slide được mô tả gần nhất là:", options:[
+    "Biến do người dùng khai báo",
+    "Ngăn xếp lưu trữ giá trị trung gian, ô nhớ đệm",
+    "Hằng số do người dùng đặt tên",
+    "Một tuple trong Python"
+  ], answer:1, explain:"Slide: ĐTDL ẩn do hệ thống định nghĩa như ngăn xếp lưu trữ giá trị trung gian, các ô nhớ đệm."},
+
+  // Thuộc tính, giá trị, lifetime
+  {id:"C2Q09", tag:["Thuộc tính & Giá trị"], text:"Thuộc tính của một ĐTDL theo slide là:", options:[
+    "Một tính chất đặc trưng của ĐTDL",
+    "Chỉ là tên biến",
+    "Chỉ là địa chỉ ô nhớ",
+    "Chỉ là giá trị của biến"
+  ], answer:0, explain:"Slide: thuộc tính là tính chất đặc trưng của ĐTDL; mỗi ĐTDL có tập thuộc tính để phân biệt."},
+
+  {id:"C2Q10", tag:["Thuộc tính & Giá trị"], text:"Đối với ĐTDL sơ cấp, slide nêu thuộc tính duy nhất là:", options:[
+    "Scope",
+    "Lifetime",
+    "Kiểu dữ liệu",
+    "Tên biến"
+  ], answer:2, explain:"Slide: ĐTDL sơ cấp có một thuộc tính duy nhất là kiểu dữ liệu."},
+
+  {id:"C2Q11", tag:["Thuộc tính & Giá trị"], text:"Đối với ĐTDL có cấu trúc, ngoài kiểu dữ liệu còn có thêm thuộc tính để xác định:", options:[
+    "Số lượng và kiểu dữ liệu của các phần tử",
+    "Tần số CPU",
+    "Hệ điều hành",
+    "Độ phân giải màn hình"
+  ], answer:0, explain:"Slide: ĐTDL có cấu trúc có thêm thuộc tính nhằm xác định số lượng, kiểu dữ liệu của các phần tử."},
+
+  {id:"C2Q12", tag:["Thuộc tính & Giá trị"], text:"Theo slide, giá trị dữ liệu (GTDL) của một ĐTDL sơ cấp có thể là:", options:[
+    "Một số, một ký tự hoặc một giá trị logic (tùy kiểu)",
+    "Một mảng bắt buộc",
+    "Một file",
+    "Một pointer bắt buộc"
+  ], answer:0, explain:"Slide: GTDL của ĐTDL sơ cấp có thể là số/ký tự/giá trị logic tùy thuộc kiểu."},
+
+  {id:"C2Q13", tag:["Thuộc tính & Giá trị"], text:"Theo slide, GTDL được biểu diễn bởi:", options:[
+    "Một dãy bits",
+    "Một dãy chữ cái",
+    "Một cây nhị phân",
+    "Một tập các file"
+  ], answer:0, explain:"Slide: GTDL được biểu diễn bởi một dãy bits."},
+
+  {id:"C2Q14", tag:["Thuộc tính & Giá trị"], text:"Theo slide, một ĐTDL được biểu diễn bởi:", options:[
+    "Một khối ô nhớ",
+    "Một bảng mã ASCII",
+    "Một gói tin mạng",
+    "Một tiến trình"
+  ], answer:0, explain:"Slide: ĐTDL được biểu diễn bởi một khối ô nhớ."},
+
+  {id:"C2Q15", tag:["Lifetime"], text:"Lifetime (thời gian tồn tại) của một ĐTDL là:", options:[
+    "Khu vực biến có thể truy cập",
+    "Khoảng thời gian ĐTDL chiếm giữ bộ nhớ, từ khi tạo đến khi hủy",
+    "Số lượng thao tác trên biến",
+    "Tốc độ thực thi của chương trình"
+  ], answer:1, explain:"Slide: lifetime là khoảng thời gian ĐTDL chiếm giữ bộ nhớ từ khi tạo ra đến khi bị hủy."},
+
+  // Biến, hằng, đặt tên
+  {id:"C2Q16", tag:["Biến & Hằng"], text:"Theo slide, biến là:", options:[
+    "Một ĐTDL do người dùng không thể đặt tên",
+    "Một ĐTDL được định nghĩa và đặt tên tường minh; trừu tượng hóa một hoặc nhiều ô nhớ",
+    "Một ĐTDL có giá trị không thay đổi",
+    "Một cấu trúc chỉ dùng trong hệ điều hành"
+  ], answer:1, explain:"Slide: biến được định nghĩa và đặt tên tường minh; là cách trừu tượng hóa một hoặc nhiều ô nhớ."},
+
+  {id:"C2Q17", tag:["Biến & Hằng"], text:"Theo slide, thuộc tính của biến gồm:", options:[
+    "name, address, value, type, lifetime, scope",
+    "name, color, speed, cpu",
+    "only name và value",
+    "scope và thread"
+  ], answer:0, explain:"Slide liệt kê thuộc tính của biến: name, address, value, type, lifetime, scope."},
+
+  {id:"C2Q18", tag:["Biến & Hằng"], text:"Hằng (constant) theo slide là:", options:[
+    "ĐTDL có tên và giá trị không thay đổi trong thời gian tồn tại của nó",
+    "ĐTDL không có tên",
+    "ĐTDL luôn nằm trong list",
+    "ĐTDL chỉ dùng trong Python"
+  ], answer:0, explain:"Slide: hằng có tên và giá trị không thay đổi trong thời gian tồn tại."},
+
+  {id:"C2Q19", tag:["Quy tắc đặt tên"], text:"Theo quy tắc đặt tên trong Python ở slide, tên biến/hằng có thể dùng:", options:[
+    "Chữ cái, chữ số và dấu gạch dưới (_)",
+    "Khoảng trắng và dấu chấm",
+    "Ký tự đặc biệt bất kỳ",
+    "Chỉ chữ số"
+  ], answer:0, explain:"Slide: có thể dùng chữ cái (a-z,A-Z), chữ số (0-9), dấu gạch dưới (_)."},
+
+  {id:"C2Q20", tag:["Quy tắc đặt tên"], text:"Theo slide, tên biến/hằng trong Python KHÔNG được:", options:[
+    "Bắt đầu bằng chữ số",
+    "Có dấu gạch dưới",
+    "Có chữ cái viết hoa",
+    "Có chữ cái thường"
+  ], answer:0, explain:"Slide: không được bắt đầu bằng một chữ số."},
+
+  {id:"C2Q21", tag:["Quy tắc đặt tên"], text:"Theo slide, khai báo hằng số trong Python thường dùng:", options:[
+    "Toàn bộ chữ cái viết hoa",
+    "Toàn bộ chữ cái viết thường",
+    "Bắt đầu bằng số",
+    "Bắt buộc có dấu chấm"
+  ], answer:0, explain:"Slide: sử dụng các chữ cái viết hoa (toàn bộ) để khai báo các hằng số."},
+
+  {id:"C2Q22", tag:["Quy tắc đặt tên"], text:"Theo slide, tên biến/hằng trong Python không nên dùng:", options:[
+    "Từ khóa (keyword) của ngôn ngữ",
+    "Dấu gạch dưới",
+    "Chữ cái",
+    "Chữ số ở cuối"
+  ], answer:0, explain:"Slide: không sử dụng từ khóa làm tên biến hoặc hằng."},
+
+  // Scope
+  {id:"C2Q23", tag:["Scope/Lifetime"], text:"Scope của biến theo slide là:", options:[
+    "Khoảng thời gian biến tồn tại trong bộ nhớ",
+    "Khu vực mà một biến có thể được truy cập và sử dụng",
+    "Tốc độ truy cập bộ nhớ",
+    "Số lần biến được gán"
+  ], answer:1, explain:"Slide: scope là khu vực biến có thể được truy cập và sử dụng; phụ thuộc vị trí và cách định nghĩa."},
+
+  {id:"C2Q24", tag:["Scope/Lifetime"], text:"Theo slide, dựa trên phạm vi, biến trong Python được phân loại thành:", options:[
+    "Local, Global, Nonlocal",
+    "Static, Dynamic, Thread-local",
+    "Public, Private, Protected",
+    "Scalar, Structured, Implicit"
+  ], answer:0, explain:"Slide: 3 loại chính: Local, Global, Nonlocal variables."},
+
+  {id:"C2Q25", tag:["Scope/Lifetime"], text:"Theo slide, quản lý phạm vi biến có thể dùng:", options:[
+    "globals() và locals()",
+    "append() và insert()",
+    "pip() và venv()",
+    "malloc() và free()"
+  ], answer:0, explain:"Slide: quản lý phạm vi biến: sử dụng globals() và locals()."},
+
+  {id:"C2Q26", tag:["Scope/Lifetime"], text:"Theo slide, phát biểu đúng nhất về Scope vs Lifetime là:", options:[
+    "Scope liên quan thời gian; Lifetime liên quan không gian",
+    "Scope liên quan không gian; Lifetime liên quan thời gian",
+    "Scope và Lifetime luôn giống nhau",
+    "Lifetime chỉ tồn tại trong Python"
+  ], answer:1, explain:"Slide nhấn mạnh: Scope là khái niệm liên quan đến không gian; Lifetime liên quan đến thời gian."},
+
+  // Binding
+  {id:"C2Q27", tag:["Binding"], text:"Theo slide, một ĐTDL có thể tham gia vào nhiều “liên kết” (binding) trong:", options:[
+    "Thời gian tồn tại (lifetime) của nó",
+    "Chỉ khi chương trình kết thúc",
+    "Chỉ lúc biên dịch",
+    "Chỉ lúc khởi động hệ điều hành"
+  ], answer:0, explain:"Slide: một ĐTDL có thể tham gia nhiều mối liên kết trong thời gian tồn tại của nó."},
+
+  {id:"C2Q28", tag:["Binding"], text:"Theo slide, liên kết ĐTDL với GTDL tương ứng với thao tác:", options:[
+    "Phép gán",
+    "Sắp xếp",
+    "Tạo file",
+    "Nén dữ liệu"
+  ], answer:0, explain:"Slide: ĐTDL với GTDL: phép gán."},
+
+  {id:"C2Q29", tag:["Binding"], text:"Theo slide, liên kết ĐTDL với 1 hoặc nhiều tên tham chiếu liên quan tới:", options:[
+    "Khai báo; gọi và trả chương trình con",
+    "Chỉ thao tác sort()",
+    "Chỉ thao tác reverse()",
+    "Chỉ thao tác type()"
+  ], answer:0, explain:"Slide: ĐTDL với 1 hoặc nhiều tên tham chiếu: khai báo, gọi và trả CT con."},
+
+  // Đặc tả kiểu & kiểu dữ liệu
+  {id:"C2Q30", tag:["Đặc tả kiểu"], text:"Đặc tả kiểu dữ liệu (type description) trong slide gồm 3 yếu tố:", options:[
+    "Thuộc tính – Giá trị – Tác vụ (operations)",
+    "Tên – Scope – Lifetime",
+    "Cú pháp – Từ vựng – Ngữ nghĩa",
+    "CPU – RAM – Disk"
+  ], answer:0, explain:"Slide: đặc tả kiểu gồm các thuộc tính, các giá trị và các tác vụ có thể có trên các đối tượng của kiểu."},
+
+  {id:"C2Q31", tag:["Đặc tả kiểu"], text:"Kiểu dữ liệu theo slide là:", options:[
+    "Tập hợp các ĐTDL và tập hợp các phép toán thao tác trên các ĐTDL đó",
+    "Chỉ là một giá trị",
+    "Chỉ là một biến",
+    "Chỉ là một cấu trúc điều khiển"
+  ], answer:0, explain:"Slide: kiểu dữ liệu là tập các ĐTDL và tập các phép toán thao tác trên chúng."},
+
+  {id:"C2Q32", tag:["Đặc tả kiểu"], text:"Ví dụ trong slide: biểu thức nào được nêu là hợp lệ (valid)?", options:[
+    "-string",
+    "-int",
+    "++float",
+    "--char"
+  ], answer:1, explain:"Slide ví dụ: “-int là valid” và “-string là invalid”."},
+
+  {id:"C2Q33", tag:["Kiểu nguyên thủy"], text:"Theo slide, kiểu dữ liệu nguyên thủy (primitive types) gồm:", options:[
+    "Số (Int, Real, decimal), Char, Boolean",
+    "Chỉ Array và List",
+    "Chỉ Pointer",
+    "Chỉ File"
+  ], answer:0, explain:"Slide: primitive types gồm số (Int, Real, decimal), char, boolean (Pascal)."},
+
+  {id:"C2Q34", tag:["Kiểu có cấu trúc"], text:"Theo slide, ví dụ kiểu dữ liệu có cấu trúc bao gồm:", options:[
+    "Variant Records (Unions), Arrays, Strings, Pointers, Lists, Files",
+    "Chỉ Int và Float",
+    "Chỉ Char và Boolean",
+    "Chỉ Markup languages"
+  ], answer:0, explain:"Slide liệt kê: unions, arrays, strings, pointers, lists (Perl), files; và kiểu do người dùng định nghĩa."},
+
+  // Kiểu dữ liệu Python
+  {id:"C2Q35", tag:["Kiểu dữ liệu Python"], text:"Theo slide, Text Type mặc định trong Python là:", options:[
+    "text",
+    "str",
+    "char",
+    "string[]"
+  ], answer:1, explain:"Slide: Text Type: str."},
+
+  {id:"C2Q36", tag:["Kiểu dữ liệu Python"], text:"Theo slide, Numeric Types trong Python gồm:", options:[
+    "int, float, complex",
+    "int, double, decimal",
+    "short, long, bigint",
+    "number, real, imag"
+  ], answer:0, explain:"Slide: Numeric Types: int, float, complex."},
+
+  {id:"C2Q37", tag:["Kiểu dữ liệu Python"], text:"Theo slide, Sequence Types trong Python gồm:", options:[
+    "list, tuple, range",
+    "dict, set, frozenset",
+    "bytes, bytearray",
+    "int, float"
+  ], answer:0, explain:"Slide: Sequence Types: list, tuple, range."},
+
+  {id:"C2Q38", tag:["Kiểu dữ liệu Python"], text:"Theo slide, Mapping Type trong Python là:", options:[
+    "map",
+    "dict",
+    "tuple",
+    "range"
+  ], answer:1, explain:"Slide: Mapping Type: dict."},
+
+  {id:"C2Q39", tag:["Kiểu dữ liệu Python"], text:"Theo slide, Set Types trong Python gồm:", options:[
+    "set, frozenset",
+    "list, tuple",
+    "dict, map",
+    "bytes, memoryview"
+  ], answer:0, explain:"Slide: Set Types: set, frozenset."},
+
+  {id:"C2Q40", tag:["Kiểu dữ liệu Python"], text:"Theo slide, Binary Types trong Python gồm:", options:[
+    "bytes, bytearray, memoryview",
+    "set, frozenset, dict",
+    "list, tuple, range",
+    "int, float, complex"
+  ], answer:0, explain:"Slide: Binary Types: bytes, bytearray, memoryview."},
+
+  // Numeric details
+  {id:"C2Q41", tag:["Numeric"], text:"Theo slide, số nguyên (int) trong Python có đặc điểm:", options:[
+    "Có giới hạn độ dài cố định 32-bit",
+    "Không có giới hạn độ dài",
+    "Luôn là số không âm",
+    "Luôn là số có phần thập phân"
+  ], answer:1, explain:"Slide: trong Python, số nguyên không có giới hạn độ dài."},
+
+  {id:"C2Q42", tag:["Numeric"], text:"Theo slide, số thực (float) trong Python thường có độ chính xác khoảng:", options:[
+    "3 chữ số",
+    "15 chữ số chính xác sau dấu thập phân (theo mô tả slide)",
+    "100 chữ số",
+    "Không thể biểu diễn số thập phân"
+  ], answer:1, explain:"Slide mô tả float đại diện số thực dấu phẩy động (15 chữ số chính xác sau dấu thập phân)."},
+
+  {id:"C2Q43", tag:["Numeric"], text:"Theo slide, số phức trong Python được viết dạng:", options:[
+    "x + yi",
+    "x + yj",
+    "x : y",
+    "[x, y]"
+  ], answer:1, explain:"Slide: số phức viết dạng x + yj, trong đó j là phần ảo."},
+
+  {id:"C2Q44", tag:["Numeric"], text:"Theo slide, số thực có thể được biểu diễn bằng ký hiệu:", options:[
+    "e hoặc E",
+    "i hoặc j",
+    "-> hoặc =>",
+    "::"
+  ], answer:0, explain:"Slide: float có thể biểu diễn bằng ký hiệu e hoặc E (ví dụ 1,5e2)."},
+
+  // Python collections
+  {id:"C2Q45", tag:["Collections"], text:"Theo slide, List trong Python là collection:", options:[
+    "Có thứ tự, có thể thay đổi, cho phép trùng lặp",
+    "Có thứ tự, không thể thay đổi, không trùng lặp",
+    "Không thứ tự, không chỉ mục, không trùng lặp",
+    "Không thứ tự, có thể thay đổi, lập chỉ mục"
+  ], answer:0, explain:"Slide: List có thứ tự, có thể thay đổi, cho phép chứa dữ liệu trùng lặp."},
+
+  {id:"C2Q46", tag:["Collections"], text:"Theo slide, Tuple trong Python là collection:", options:[
+    "Có thứ tự, không thể thay đổi, cho phép trùng lặp",
+    "Có thứ tự, có thể thay đổi, không trùng lặp",
+    "Không thứ tự, không trùng lặp",
+    "Không thứ tự, lập chỉ mục"
+  ], answer:0, explain:"Slide: Tuple có thứ tự, không thể thay đổi, cho phép trùng lặp."},
+
+  {id:"C2Q47", tag:["Collections"], text:"Theo slide, Set trong Python là collection:", options:[
+    "Không có thứ tự, không có chỉ mục, không cho phép trùng lặp",
+    "Có thứ tự, có chỉ mục, cho phép trùng lặp",
+    "Có thứ tự, không thay đổi",
+    "Không thứ tự nhưng cho phép trùng lặp"
+  ], answer:0, explain:"Slide: Set không có thứ tự, không có chỉ mục, không cho phép trùng lặp."},
+
+  {id:"C2Q48", tag:["Collections"], text:"Theo slide, Dictionary trong Python được mô tả là:", options:[
+    "Không có thứ tự, có thể thay đổi và lập chỉ mục; không có thành viên trùng lặp",
+    "Có thứ tự và không thể thay đổi",
+    "Không thứ tự và không thể thay đổi",
+    "Chỉ chứa số"
+  ], answer:0, explain:"Slide: Dictionary không có thứ tự, có thể thay đổi và lập chỉ mục; không có thành viên trùng lặp."},
+
+  // List basics
+  {id:"C2Q49", tag:["List"], text:"Theo slide, chỉ mục (index) của List trong Python bắt đầu từ:", options:[
+    "1",
+    "0",
+    "-1",
+    "Không có chỉ mục"
+  ], answer:1, explain:"Slide: chỉ mục của List bắt đầu từ 0."},
+
+  {id:"C2Q50", tag:["List"], text:"Theo ví dụ trong slide, list1 = ['java','python','php','c++'] thì list1[-1] trả về:", options:[
+    "java",
+    "python",
+    "php",
+    "c++"
+  ], answer:3, explain:"Slide minh hoạ truy cập list1[-1] là phần tử cuối, tương ứng 'c++'."},
+
+  {id:"C2Q51", tag:["List"], text:"Theo slide, thay đổi giá trị item trong list thường dùng:", options:[
+    "Chỉ số (index) và toán tử gán '='",
+    "Chỉ hàm type()",
+    "Chỉ hàm isinstance()",
+    "Chỉ dùng slicing"
+  ], answer:0, explain:"Slide: thay đổi giá trị item dùng chỉ số và toán tử gán '='."},
+
+  {id:"C2Q52", tag:["List"], text:"Theo slide, kiểm tra sự tồn tại của một item trong list dùng toán tử:", options:[
+    "in",
+    "is",
+    "==",
+    "=>"
+  ], answer:0, explain:"Slide minh hoạ: x = 'banana' in fruits."},
+
+  {id:"C2Q53", tag:["List"], text:"Theo slide, độ dài của list trong Python dùng hàm:", options:[
+    "size()",
+    "len()",
+    "count()",
+    "length()"
+  ], answer:1, explain:"Slide: độ dài của list dùng len()."},
+
+  {id:"C2Q54", tag:["List Methods"], text:"Theo slide, hàm list.append() dùng để:", options:[
+    "Thêm phần tử vào cuối list",
+    "Chèn phần tử vào đầu list bắt buộc",
+    "Xóa phần tử theo giá trị",
+    "Sắp xếp list"
+  ], answer:0, explain:"Slide: append() thêm phần tử vào cuối list."},
+
+  {id:"C2Q55", tag:["List Methods"], text:"Theo slide, list.extend() dùng để:", options:[
+    "Thêm tất cả phần tử của list hiện tại vào list khác",
+    "Xóa tất cả phần tử",
+    "Đảo ngược list",
+    "Trả về index đầu tiên"
+  ], answer:0, explain:"Slide: extend() thêm tất cả phần tử của list hiện tại vào list khác."},
+
+  {id:"C2Q56", tag:["List Methods"], text:"Theo slide, list.pop() thường:", options:[
+    "Xóa phần tử khỏi list và trả về phần tử tại index đã cho",
+    "Chỉ đếm số phần tử",
+    "Chỉ sao chép list",
+    "Chỉ sắp xếp list"
+  ], answer:0, explain:"Slide: pop() xóa và trả về phần tử tại index đã cho."},
+
+  {id:"C2Q57", tag:["List Methods"], text:"Theo slide, list.clear() dùng để:", options:[
+    "Xóa tất cả phần tử của list",
+    "Xóa phần tử đầu tiên",
+    "Chèn phần tử vào list",
+    "Tạo bản sao list"
+  ], answer:0, explain:"Slide: clear() xóa tất cả phần tử của list."},
+
+  // Type checking & conversion
+  {id:"C2Q58", tag:["Type checking & ép kiểu"], text:"Theo slide, mục tiêu quan trọng của kiểm tra kiểu dữ liệu là:", options:[
+    "Làm chậm chương trình để dễ debug",
+    "Phát hiện sớm lỗi kiểu (ví dụ cộng chuỗi với số) và xử lý chính xác hơn",
+    "Bắt buộc dùng OOP",
+    "Thay thế hoàn toàn unit test"
+  ], answer:1, explain:"Slide nêu kiểm tra kiểu giúp phát hiện sớm lỗi kiểu (vd: cộng chuỗi với số), xử lý dữ liệu chính xác và tối ưu."},
+
+  {id:"C2Q59", tag:["Type checking & ép kiểu"], text:"Hai công cụ kiểm tra kiểu được nhắc trực tiếp trong slide là:", options:[
+    "type() và isinstance()",
+    "sizeof() và typeof()",
+    "check() và assertType()",
+    "len() và count()"
+  ], answer:0, explain:"Slide đưa ví dụ type() và isinstance() để kiểm tra kiểu."},
+
+  {id:"C2Q60", tag:["Type checking & ép kiểu"], text:"Theo slide, hàm issubclass() hữu ích khi làm việc với:", options:[
+    "Kế thừa trong OOP",
+    "Sắp xếp list",
+    "Ép kiểu số thực",
+    "Tạo tuple"
+  ], answer:0, explain:"Slide: issubclass() hữu ích khi làm việc với kế thừa trong lập trình hướng đối tượng."},
+
+  {id:"C2Q61", tag:["Type checking & ép kiểu"], text:"Theo ví dụ slide, với n = 200 và m = '50', phép cộng n + m sẽ:", options:[
+    "Thực hiện được và cho 250",
+    "Báo lỗi kiểu nếu không ép kiểu; cần dùng n + int(m)",
+    "Tự động đổi '50' sang số",
+    "Cho kết quả '20050'"
+  ], answer:1, explain:"Slide minh hoạ: n+m lỗi, cần n+int(m); còn str(n)+m cho nối chuỗi."},
+
+  {id:"C2Q62", tag:["Type checking & ép kiểu"], text:"Theo slide, ví dụ về chuyển đổi kiểu ngầm định là:", options:[
+    "a=7; b=3; c=a/b khiến c là số thực (float)",
+    "int('50')",
+    "str(200)",
+    "tuple(list)"
+  ], answer:0, explain:"Slide: a=7, b=3, c=a/b và in type(a), type(b), type(c) minh hoạ chuyển đổi ngầm định."}
+];
+const BANK_CH3 = [
+  // Tổng quan
+  {id:"C3Q01", tag:["Tổng quan"], text:"Theo slide, “cấu trúc điều khiển” là:", options:[
+    "Tập hợp quy tắc xác định thứ tự thực hiện chương trình",
+    "Tập hợp các kiểu dữ liệu cơ bản",
+    "Tập hợp các thư viện chuẩn",
+    "Tập hợp các quy tắc đặt tên biến"
+  ], answer:0, explain:"Cấu trúc điều khiển là tập hợp các quy tắc xác định thứ tự thực hiện chương trình."},
+
+  {id:"C3Q02", tag:["Tổng quan"], text:"Theo slide, dữ liệu và tác vụ là 2 yếu tố cơ bản của chương trình. Mỗi sự kết hợp của chúng gắn liền với:", options:[
+    "Cấu trúc điều khiển",
+    "Chỉ kiểu dữ liệu",
+    "Chỉ biến toàn cục",
+    "Chỉ định dạng file"
+  ], answer:0, explain:"Slide: dữ liệu và tác vụ là 2 yếu tố cơ bản; sự kết hợp gắn với cấu trúc điều khiển."},
+
+  {id:"C3Q03", tag:["Tổng quan"], text:"Xét về cấu trúc, slide nêu 3 loại điều khiển:", options:[
+    "Trong biểu thức; giữa các lệnh; trong chương trình con",
+    "Trong biến; trong hằng; trong mảng",
+    "Trong file; trong network; trong UI",
+    "Trong RAM; trong CPU; trong Disk"
+  ], answer:0, explain:"3 loại: điều khiển trong biểu thức, giữa các lệnh (điều kiện/lặp), và trong chương trình con (gọi/trả về/đệ quy)."},
+
+  {id:"C3Q04", tag:["Tổng quan"], text:"Xét về thiết kế ngôn ngữ, slide phân loại điều khiển thành:", options:[
+    "Ngầm và tường minh",
+    "Tĩnh và động",
+    "Cục bộ và toàn cục",
+    "Biên dịch và thông dịch"
+  ], answer:0, explain:"Điều khiển ngầm: thiết kế sẵn trong ngôn ngữ (ví dụ ưu tiên toán tử). Điều khiển tường minh: do lập trình viên xác định."},
+
+  {id:"C3Q05", tag:["Tổng quan"], text:"Ví dụ được nêu cho điều khiển ngầm (implicit control) là:", options:[
+    "Quy tắc ưu tiên của các toán tử",
+    "Dấu ngoặc nhọn {} trong C",
+    "Lệnh break",
+    "Lệnh return"
+  ], answer:0, explain:"Slide: điều khiển ngầm được thiết kế trong ngôn ngữ, ví dụ quy tắc ưu tiên của toán tử."},
+
+  {id:"C3Q06", tag:["Tổng quan"], text:"Slide nhắc đến 2 cấu trúc điều khiển ở mức cao:", options:[
+    "Tuần tự và cạnh tranh (concurrency)",
+    "Hàm và lớp",
+    "Tĩnh và động",
+    "Stack và heap"
+  ], answer:0, explain:"Hai cấu trúc: điều khiển tuần tự và điều khiển cạnh tranh (concurrency)."},
+
+  {id:"C3Q07", tag:["Tổng quan"], text:"“Điều khiển cạnh tranh (concurrency)” theo slide là:", options:[
+    "Chỉ có một đoạn chương trình chạy",
+    "Hai hoặc nhiều đoạn chương trình được thực thi song song",
+    "Chạy tuần tự theo thứ tự dòng",
+    "Chạy chương trình mà không cần CPU"
+  ], answer:1, explain:"Concurrency: 2 hoặc nhiều đoạn chương trình thực thi song song."},
+
+  // Điều khiển trong biểu thức
+  {id:"C3Q08", tag:["Biểu thức"], text:"Cơ chế điều khiển trong biểu thức theo slide là:", options:[
+    "Sự chồng chất hàm (functional composition)",
+    "Chỉ là lệnh if",
+    "Chỉ là vòng lặp",
+    "Chỉ là gọi thủ tục"
+  ], answer:0, explain:"Slide: điều khiển trong biểu thức là sự chồng chất hàm; biểu diễn bằng cấu trúc cây."},
+
+  {id:"C3Q09", tag:["Biểu thức"], text:"Theo slide, cơ chế chồng chất trong biểu thức thường được biểu diễn bởi:", options:[
+    "Cấu trúc cây",
+    "Cấu trúc hàng đợi",
+    "Cấu trúc bảng băm",
+    "Cấu trúc file"
+  ], answer:0, explain:"Slide: cơ chế chồng được biểu diễn bởi cấu trúc cây."},
+
+  {id:"C3Q10", tag:["Biểu thức"], text:"Theo slide, các toán tử cùng mức ưu tiên thường thực hiện theo thứ tự:", options:[
+    "Từ phải sang trái",
+    "Từ trái qua phải (theo mô tả slide)",
+    "Ngẫu nhiên",
+    "Không bao giờ được thực hiện"
+  ], answer:1, explain:"Slide: với các toán tử cùng ưu tiên, thứ tự thực hiện từ trái qua phải (có nêu câu hỏi 'Ada?')."},
+
+  {id:"C3Q11", tag:["Biểu thức"], text:"Slide nêu ví dụ về việc Ada bắt buộc phải có dấu ngoặc để tránh mơ hồ, ví dụ:", options:[
+    "((a-b)+c)-d",
+    "a-b+c-d",
+    "a*(b+c)",
+    "a/b"
+  ], answer:0, explain:"Slide nêu Ada bắt buộc dấu ngoặc: ((a-b)+c)-d."},
+
+  {id:"C3Q12", tag:["Biểu thức"], text:"Dạng cú pháp biểu thức phổ biến và tự nhiên nhất theo slide là:", options:[
+    "Dạng trung tố (infix)",
+    "Dạng tiền tố (prefix)",
+    "Dạng hậu tố (postfix)",
+    "Dạng nhị phân (binary)"
+  ], answer:0, explain:"Slide: infix phổ biến và tự nhiên nhất."},
+
+  {id:"C3Q13", tag:["Biểu thức"], text:"Dạng tiền tố (prefix) được mô tả là:", options:[
+    "Ký hiệu phép toán viết sau toán hạng",
+    "Ký hiệu phép toán viết trước các toán hạng",
+    "Ký hiệu phép toán viết giữa 2 toán hạng",
+    "Chỉ dùng cho số phức"
+  ], answer:1, explain:"Prefix: ký hiệu phép toán viết trước toán hạng."},
+
+  {id:"C3Q14", tag:["Biểu thức"], text:"Dạng hậu tố (postfix) được mô tả là:", options:[
+    "Ký hiệu phép toán viết sau các toán hạng",
+    "Ký hiệu phép toán viết trước các toán hạng",
+    "Ký hiệu phép toán viết giữa 2 toán hạng",
+    "Chỉ dùng trong SQL"
+  ], answer:0, explain:"Postfix: ký hiệu phép toán viết sau toán hạng."},
+
+  // Lệnh điều khiển cơ bản
+  {id:"C3Q15", tag:["Lệnh điều khiển"], text:"Slide nêu 3 loại cấu trúc điều khiển cơ bản:", options:[
+    "Tuần tự, lựa chọn (điều kiện), lặp",
+    "Tuần tự, đệ quy, ngoại lệ",
+    "If, for, class",
+    "Stack, heap, queue"
+  ], answer:0, explain:"Ba loại cơ bản: lệnh tuần tự, lệnh lựa chọn/điều kiện, lệnh lặp."},
+
+  {id:"C3Q16", tag:["Lựa chọn/Điều kiện"], text:"Lệnh điều kiện theo slide là lệnh biểu thị sự lựa chọn của:", options:[
+    "Chỉ một nhánh",
+    "Hai hoặc đa nhánh để thực hiện",
+    "Chỉ vòng lặp",
+    "Chỉ phép gán"
+  ], answer:1, explain:"Lệnh điều kiện biểu thị lựa chọn của hai hoặc đa nhánh để thực hiện."},
+
+  {id:"C3Q17", tag:["Lựa chọn/Điều kiện"], text:"Slide chia lệnh lựa chọn thành 2 loại:", options:[
+    "IF (2 lựa chọn) và CASE (nhiều lựa chọn)",
+    "FOR và WHILE",
+    "BREAK và CONTINUE",
+    "STATIC và DYNAMIC"
+  ], answer:0, explain:"2 loại: 2 lựa chọn (IF) và nhiều lựa chọn (CASE/switch)."},
+
+  {id:"C3Q18", tag:["Lựa chọn/Điều kiện"], text:"Theo slide, nhiều ngôn ngữ như Ada, Java, C# chỉ cho phép dùng biểu thức nào trong if?", options:[
+    "Biểu thức logic",
+    "Biểu thức số nguyên",
+    "Biểu thức chuỗi",
+    "Bất kỳ kiểu nào"
+  ], answer:0, explain:"Slide: Ada/Java/C# chỉ cho phép dùng biểu thức logic trong if."},
+
+  {id:"C3Q19", tag:["Lựa chọn/Điều kiện"], text:"Quy tắc “else đi với if gần nhất” (dangling else) được slide nhắc tới là:", options:[
+    "Java quy định if và else gần nhau nhất sẽ đi cùng nhau",
+    "Python bắt buộc else luôn đi với if đầu tiên",
+    "C không có else",
+    "Ada không có if"
+  ], answer:0, explain:"Slide: Java quy định lệnh if và else gần nhau nhất đi với nhau."},
+
+  {id:"C3Q20", tag:["Lựa chọn/Điều kiện"], text:"Slide nhắc rằng C/C++/C# yêu cầu dùng {} để:", options:[
+    "Phân định (group) khối lệnh rõ ràng",
+    "Khai báo biến số thực",
+    "Đánh dấu comment",
+    "Tạo tuple"
+  ], answer:0, explain:"Slide: C/C++/C# yêu cầu dùng {} để phân định khối lệnh, tránh mơ hồ."},
+
+  {id:"C3Q21", tag:["Đa nhánh"], text:"Lệnh lựa chọn đa nhánh cho phép:", options:[
+    "Chọn 1 nhánh trong nhiều nhánh lệnh để thực hiện",
+    "Chạy tất cả nhánh một lúc",
+    "Chỉ chạy nhánh default",
+    "Không thể chọn nhánh"
+  ], answer:0, explain:"Đa nhánh: chọn một nhánh trong số nhiều nhánh để thực hiện."},
+
+  {id:"C3Q22", tag:["Đa nhánh"], text:"Theo slide, mô hình tương tự CASE phổ biến trong C/C++/Java là:", options:[
+    "switch-case",
+    "try-catch",
+    "lambda",
+    "generator"
+  ], answer:0, explain:"Slide: mô hình switch-case."},
+
+  {id:"C3Q23", tag:["Đa nhánh"], text:"Slide nêu rằng Python (theo nội dung trong phần CASE) không có lệnh switch truyền thống, thường thay bằng:", options:[
+    "if ... elif ... else",
+    "goto",
+    "macro",
+    "template specialization"
+  ], answer:0, explain:"Slide: Python không có switch trong phần này; dùng if/elif/else. (Python mới có match-case ở phần sau.)"},
+
+  // Lệnh lặp
+  {id:"C3Q24", tag:["Lặp"], text:"Theo slide, lệnh lặp dùng để:", options:[
+    "Thực hiện một số lần lệnh đơn hoặc lệnh hợp thành",
+    "Chỉ gọi hàm một lần",
+    "Chỉ gán biến một lần",
+    "Chỉ thoát chương trình"
+  ], answer:0, explain:"Lệnh lặp: thực hiện lặp lại một số lần lệnh đơn hoặc lệnh hợp."},
+
+  {id:"C3Q25", tag:["Lặp"], text:"Một câu hỏi thiết kế quan trọng của vòng lặp có điều kiện là kiểm tra điều kiện:", options:[
+    "Trước hay sau thân vòng lặp",
+    "Chỉ ở đầu chương trình",
+    "Chỉ ở cuối chương trình",
+    "Không cần điều kiện"
+  ], answer:0, explain:"Slide nêu yếu tố: kiểm tra điều kiện trước hay sau."},
+
+  {id:"C3Q26", tag:["Luồng không tuần tự"], text:"Luồng điều khiển không tuần tự (non-sequential control flow) cho phép:", options:[
+    "Thoát khỏi luồng điều khiển thông thường",
+    "Chạy tuần tự nghiêm ngặt",
+    "Chỉ tăng tốc CPU",
+    "Chỉ thay đổi kiểu dữ liệu"
+  ], answer:0, explain:"Slide: cho phép thoát khỏi luồng điều khiển thông thường."},
+
+  {id:"C3Q27", tag:["Luồng không tuần tự"], text:"Ứng dụng của luồng điều khiển không tuần tự được slide nêu gồm:", options:[
+    "Thoát sớm khỏi vòng lặp; return sớm; bắt ngoại lệ",
+    "Chỉ tạo list",
+    "Chỉ in ra màn hình",
+    "Chỉ ép kiểu dữ liệu"
+  ], answer:0, explain:"Slide nêu ứng dụng: break/continue, return, try/catch."},
+
+  {id:"C3Q28", tag:["Luồng không tuần tự"], text:"Trong slide, từ khóa thường dùng để “thoát sớm trong các cấu trúc lặp” là:", options:[
+    "break",
+    "pass",
+    "elif",
+    "range"
+  ], answer:0, explain:"Break dùng để thoát vòng lặp ngay lập tức."},
+
+  {id:"C3Q29", tag:["Luồng không tuần tự"], text:"Trong slide, từ khóa dùng để “bỏ qua phần còn lại của lần lặp hiện tại và sang lần lặp tiếp theo” là:", options:[
+    "continue",
+    "break",
+    "return",
+    "pass"
+  ], answer:0, explain:"Continue bỏ qua phần còn lại của iteration hiện tại."},
+
+  {id:"C3Q30", tag:["Luồng không tuần tự"], text:"Theo slide, pass trong Python thường dùng như:", options:[
+    "Placeholder để mã hợp lệ khi chưa muốn làm gì",
+    "Công cụ thoát vòng lặp",
+    "Công cụ bắt lỗi",
+    "Công cụ ép kiểu"
+  ], answer:0, explain:"Pass không làm gì; hữu ích như placeholder trong giai đoạn phát triển."},
+
+  // Python – if/elif/else
+  {id:"C3Q31", tag:["Python"], text:"Theo slide, cấu trúc điều khiển trong Python bao gồm:", options:[
+    "if/elif/else, match-case, for, while",
+    "switch-case, do-while, goto",
+    "macro, template, pointer arithmetic",
+    "class-only programming"
+  ], answer:0, explain:"Slide liệt kê: if/elif/else, match-case, for, while."},
+
+  {id:"C3Q32", tag:["Python"], text:"Trong Python, if/elif/else là cấu trúc thuộc nhóm:", options:[
+    "Lựa chọn/điều kiện",
+    "Lặp",
+    "Luồng không tuần tự",
+    "Điều khiển trong biểu thức"
+  ], answer:0, explain:"If/elif/else là lệnh lựa chọn/điều kiện."},
+
+  // Python – match-case
+  {id:"C3Q33", tag:["Python"], text:"Trong cú pháp match-case, “case _” đóng vai trò:", options:[
+    "Nhánh mặc định (wildcard) khi không khớp pattern nào",
+    "Nhánh bắt buộc đầu tiên",
+    "Nhánh lỗi cú pháp",
+    "Nhánh chỉ dùng cho số"
+  ], answer:0, explain:"case _ là default/wildcard."},
+
+  // Python – for/range
+  {id:"C3Q34", tag:["Python"], text:"Theo slide, for trong Python thường dùng để:", options:[
+    "Duyệt các phần tử trong container (String, Tuple, List, Set, Dict, ...)",
+    "Duyệt từng bit của CPU",
+    "Tạo ngoại lệ",
+    "Định nghĩa hàm"
+  ], answer:0, explain:"For dùng để duyệt phần tử trong các container."},
+
+  {id:"C3Q35", tag:["Python"], text:"Theo slide, for trong Python tương đương gần nhất với lệnh nào trong họ C?", options:[
+    "foreach",
+    "for kiểu C (for(i=0; i<n; i++))",
+    "goto",
+    "switch"
+  ], answer:0, explain:"Slide: for trong Python tương đương foreach."},
+
+  {id:"C3Q36", tag:["Python"], text:"Slide nhấn mạnh Python không có for giống C/C++/Java (3 biểu thức). Thay vào đó dùng:", options:[
+    "for item in container (và thường kết hợp range())",
+    "do-while",
+    "goto",
+    "macro"
+  ], answer:0, explain:"Python dùng for item in container; kết hợp range() để lặp theo chỉ số."},
+
+  {id:"C3Q37", tag:["Python"], text:"Theo slide, cú pháp range có dạng:", options:[
+    "range(start, stop, step)",
+    "range(stop, start, step)",
+    "range(item in container)",
+    "range(step, stop)"
+  ], answer:0, explain:"Slide: range(start, stop, step) (start mặc định 0; step mặc định 1)."},
+
+  {id:"C3Q38", tag:["Python"], text:"Theo slide, range(start, stop, step) trả về:", options:[
+    "Một chuỗi các số từ start đến stop (không gồm stop) với bước nhảy step",
+    "Một list chuỗi ký tự",
+    "Một dictionary",
+    "Một số ngẫu nhiên"
+  ], answer:0, explain:"Mô tả slide: range trả về chuỗi số start..stop (stop là cận trên), với bước nhảy step."},
+
+  {id:"C3Q39", tag:["Python"], text:"Ví dụ trong slide: itemRange = range(5,10) và for item in itemRange sẽ in ra:", options:[
+    "5 6 7 8 9",
+    "5 6 7 8 9 10",
+    "4 5 6 7 8 9",
+    "10 9 8 7 6 5"
+  ], answer:0, explain:"range(5,10) tạo dãy 5..9."},
+
+  // Python – while
+  {id:"C3Q40", tag:["Python"], text:"Ý nghĩa vòng lặp while theo slide là:", options:[
+    "Trong khi điều kiện còn đúng thì thực hiện; kết thúc khi điều kiện sai",
+    "Thực hiện ít nhất một lần rồi mới kiểm tra điều kiện",
+    "Chỉ chạy đúng n lần",
+    "Chỉ duyệt container"
+  ], answer:0, explain:"While: điều kiện đúng thì thực hiện, sai thì dừng."},
+
+  {id:"C3Q41", tag:["Python"], text:"Cú pháp while theo slide là:", options:[
+    "while <condition>:",
+    "while (<condition>) then",
+    "do { } while (<condition>)",
+    "repeat ... until"
+  ], answer:0, explain:"Slide nêu: while <condition>: ..."},
+
+  // Break/continue/pass chi tiết
+  {id:"C3Q42", tag:["Python"], text:"break trong Python theo slide:", options:[
+    "Dừng vòng lặp ngay lập tức và tiếp tục sau vòng lặp",
+    "Chỉ bỏ qua iteration hiện tại",
+    "Không làm gì",
+    "Chỉ dùng cho if"
+  ], answer:0, explain:"Break thoát vòng lặp ngay; chương trình tiếp tục sau vòng lặp."},
+
+  {id:"C3Q43", tag:["Python"], text:"continue trong Python theo slide:", options:[
+    "Bỏ qua phần còn lại của vòng lặp hiện tại và chuyển sang lần lặp tiếp theo",
+    "Thoát khỏi vòng lặp",
+    "Kết thúc chương trình",
+    "Tạo nhánh else"
+  ], answer:0, explain:"Continue bỏ qua phần còn lại của iteration hiện tại và tiếp tục vòng lặp."},
+
+  {id:"C3Q44", tag:["Python"], text:"pass trong Python theo slide là:", options:[
+    "Một câu lệnh hợp lệ nhưng không thực hiện hành động nào",
+    "Một dạng break nâng cao",
+    "Một dạng continue nâng cao",
+    "Một hàm chuyển đổi kiểu"
+  ], answer:0, explain:"Pass không làm gì; dùng như placeholder khi cần cú pháp hợp lệ."},
+
+  // Nested loop
+  {id:"C3Q45", tag:["Lặp"], text:"Vòng lặp lồng nhau (nested loop) là:", options:[
+    "Một vòng lặp nằm bên trong một vòng lặp khác",
+    "Hai vòng lặp độc lập trong hai file",
+    "Một lệnh if trong một vòng lặp",
+    "Một vòng lặp không có điều kiện"
+  ], answer:0, explain:"Nested loop: vòng lặp bên trong một vòng lặp khác."},
+
+  {id:"C3Q46", tag:["Lặp"], text:"Theo slide, khi vòng lặp ngoài chạy 1 lần thì:", options:[
+    "Kích hoạt vòng lặp trong chạy toàn bộ các lần lặp của nó",
+    "Vòng lặp trong chạy 1 lần duy nhất",
+    "Vòng lặp trong không bao giờ chạy",
+    "Chương trình kết thúc"
+  ], answer:0, explain:"Slide mô tả cơ chế: outer chạy 1 lần -> inner chạy hết của nó."},
+
+  // Câu hỏi tổng hợp / phân biệt
+  {id:"C3Q47", tag:["Tổng quan"], text:"Yêu cầu “cấu trúc điều khiển tốt” trong slide nhấn mạnh:", options:[
+    "Dễ viết và dễ đọc",
+    "Chỉ chạy nhanh",
+    "Chỉ ít dùng bộ nhớ",
+    "Chỉ tương thích hệ điều hành"
+  ], answer:0, explain:"Slide: cấu trúc điều khiển tốt: dễ viết và dễ đọc."},
+
+  {id:"C3Q48", tag:["Luồng không tuần tự"], text:"Try/catch trong slide được xếp vào nhóm:", options:[
+    "Luồng điều khiển không tuần tự (bắt ngoại lệ)",
+    "Lệnh lặp",
+    "Dạng biểu thức postfix",
+    "Kiểu dữ liệu"
+  ], answer:0, explain:"Try/catch là cơ chế bắt ngoại lệ; thuộc luồng điều khiển không tuần tự."},
+
+  {id:"C3Q49", tag:["Lựa chọn/Điều kiện"], text:"Trong mô hình đa nhánh, yếu tố “nhánh không thỏa điều kiện” (default) dùng để:", options:[
+    "Xử lý trường hợp không khớp nhánh nào",
+    "Xử lý nhánh đúng nhất",
+    "Bỏ qua tất cả nhánh",
+    "Tạo vòng lặp"
+  ], answer:0, explain:"Nhánh default xử lý trường hợp không thỏa điều kiện/không khớp nhánh nào."},
+
+  {id:"C3Q50", tag:["Biểu thức"], text:"Trong 3 dạng biểu thức, dạng nào có ký hiệu phép toán đặt giữa hai toán hạng?", options:[
+    "Infix (trung tố)",
+    "Prefix (tiền tố)",
+    "Postfix (hậu tố)",
+    "Không có dạng nào"
+  ], answer:0, explain:"Infix: toán tử ở giữa 2 toán hạng."},
+
+  {id:"C3Q51", tag:["Biểu thức"], text:"Trong 3 dạng biểu thức, dạng nào có ký hiệu phép toán đặt sau toán hạng?", options:[
+    "Postfix (hậu tố)",
+    "Prefix (tiền tố)",
+    "Infix (trung tố)",
+    "Dạng cây"
+  ], answer:0, explain:"Postfix: toán tử sau toán hạng."},
+
+  {id:"C3Q52", tag:["Biểu thức"], text:"Theo slide, các nhóm toán tử được nhắc trong “thứ tự ưu tiên” gồm:", options:[
+    "Toán tử logic, quan hệ, và các nhóm khác (đa năng hóa, ...)",
+    "Chỉ toán tử cộng/trừ",
+    "Chỉ toán tử bitwise",
+    "Chỉ toán tử gán"
+  ], answer:0, explain:"Slide nêu: toán tử logic, quan hệ, đa năng hóa, ... thuộc nội dung ưu tiên."},
+
+  // Một số câu hỏi Python nhỏ (phản xạ đề)
+  {id:"C3Q53", tag:["Python"], text:"Trong bài tập ví dụ in số lẻ 1..10, điều kiện if dùng để kiểm tra số lẻ là:", options:[
+    "i % 2 != 0",
+    "i % 2 == 0",
+    "i / 2 == 0",
+    "i & 2 == 1"
+  ], answer:0, explain:"Slide ví dụ: if(i%2 != 0) để in số lẻ."},
+
+  {id:"C3Q54", tag:["Python"], text:"Trong bài tập tính tổng S(n)=1+2+...+n, vòng lặp thường dùng range:", options:[
+    "range(0, n+1)",
+    "range(1, n)",
+    "range(n, 0)",
+    "range(0, n)"
+  ], answer:0, explain:"Slide minh hoạ: for i in range(0, n+1): tong += i."},
+
+  {id:"C3Q55", tag:["Tổng quan"], text:"Điều khiển trong chương trình con (subprogram control) theo slide gồm ví dụ:", options:[
+    "Gọi/trả về và đệ quy",
+    "Chỉ ưu tiên toán tử",
+    "Chỉ if/else",
+    "Chỉ switch-case"
+  ], answer:0, explain:"Slide: điều khiển trong CT con: gọi, trả về, hoặc đệ quy."}
+];
+const BANK_CH4 = [
+  // Tổng quan & khái niệm
+  {id:"C4Q01", tag:["Tổng quan"], text:"Theo slide, có hai cách trừu tượng hóa được nhắc tới là:", options:[
+    "Trừu tượng hóa tiến trình (process) và trừu tượng hóa dữ liệu (data)",
+    "Trừu tượng hóa thời gian và trừu tượng hóa bộ nhớ",
+    "Trừu tượng hóa hàm và trừu tượng hóa lớp",
+    "Trừu tượng hóa cú pháp và trừu tượng hóa ngữ nghĩa"
+  ], answer:0, explain:"Slide nêu 2 hướng: process abstraction (chú trọng sớm) và data abstraction (nổi bật từ 1980s)."},
+  {id:"C4Q02", tag:["Tổng quan"], text:"Theo slide, chương trình con (CTC) là:", options:[
+    "Một phép toán trừu tượng tiến trình (process) do người lập trình định nghĩa",
+    "Một kiểu dữ liệu trừu tượng do hệ điều hành cung cấp",
+    "Một thư viện chuẩn chỉ đọc",
+    "Một bộ sưu tập hằng số"
+  ], answer:0, explain:"CTC là phép toán trừu tượng tiến trình do người lập trình định nghĩa."},
+  {id:"C4Q03", tag:["Tổng quan"], text:"Theo slide, CTC thường xuất hiện khi:", options:[
+    "Một khối công việc được lặp đi lặp lại nhiều lần trong chương trình",
+    "Chương trình không có biến",
+    "Chương trình chỉ dùng biểu thức",
+    "Chương trình không có input"
+  ], answer:0, explain:"Slide: khi một khối công việc lặp lại nhiều lần, nên tách ra thành CTC."},
+  {id:"C4Q04", tag:["Tổng quan"], text:"Theo slide, một mục đích quan trọng của CTC là:", options:[
+    "Tách một khối công việc cụ thể để chương trình chính đỡ phức tạp",
+    "Tăng số lượng biến toàn cục",
+    "Loại bỏ hoàn toàn việc kiểm tra kiểu",
+    "Buộc mọi phép toán phải dùng đệ quy"
+  ], answer:0, explain:"CTC giúp tách việc để main program đơn giản hơn."},
+  {id:"C4Q05", tag:["Đặc tính"], text:"Đặc tính cơ bản: Mỗi chương trình con có:", options:[
+    "Một điểm vào duy nhất",
+    "Nhiều điểm vào tùy ý",
+    "Không có điểm vào",
+    "Chỉ có điểm vào nếu là thủ tục"
+  ], answer:0, explain:"Slide: mỗi CTC có một điểm vào duy nhất."},
+  {id:"C4Q06", tag:["Đặc tính"], text:"Khi chương trình gọi CTC thì:", options:[
+    "Chương trình gọi tạm dừng trong thời gian thực hiện CTC",
+    "Chương trình gọi vẫn chạy song song",
+    "Chương trình gọi bị xóa khỏi bộ nhớ",
+    "Chương trình gọi chuyển sang chế độ kernel"
+  ], answer:0, explain:"Slide: caller tạm dừng trong thời gian callee thực thi."},
+  {id:"C4Q07", tag:["Đặc tính"], text:"Khi kết thúc CTC, điều khiển:", options:[
+    "Luôn được trả về chương trình gọi (caller)",
+    "Luôn nhảy tới đầu chương trình",
+    "Luôn sang CTC tiếp theo trong file",
+    "Không xác định"
+  ], answer:0, explain:"Slide: điều khiển luôn trả về caller khi CTC kết thúc."},
+  {id:"C4Q08", tag:["Tổng quan"], text:"Theo slide, có hai khía cạnh khi nói về CTC:", options:[
+    "Định nghĩa CTC và lời gọi CTC",
+    "Kiểu dữ liệu và biến toàn cục",
+    "Compiler và interpreter",
+    "RAM và CPU"
+  ], answer:0, explain:"Slide: 2 khía cạnh: định nghĩa và lời gọi."},
+  {id:"C4Q09", tag:["Tổng quan"], text:"Theo slide, CTC có thể truy xuất dữ liệu thông qua:", options:[
+    "Truy xuất biến không cục bộ và truyền tham số",
+    "Chỉ đọc file hệ thống",
+    "Chỉ dùng biến toàn cục",
+    "Chỉ dùng hằng số"
+  ], answer:0, explain:"Slide: CTC truy xuất dữ liệu bằng non-local variables hoặc parameter passing."},
+  {id:"C4Q10", tag:["Ưu điểm"], text:"Một ưu điểm của CTC theo slide là:", options:[
+    "Cho phép dùng lại chức năng nhiều lần, tiết kiệm không gian lưu trữ code và ẩn chi tiết",
+    "Bắt buộc code dài hơn để dễ theo dõi",
+    "Loại bỏ hoàn toàn lỗi",
+    "Luôn chạy nhanh hơn mọi cách khác"
+  ], answer:0, explain:"Slide: reuse, tiết kiệm code, ẩn chi tiết."},
+  {id:"C4Q11", tag:["Ưu điểm"], text:"Slide nêu CTC giúp tăng tính dễ đọc hiểu vì:", options:[
+    "Dễ thấy cấu trúc điều khiển của chương trình hơn",
+    "Bắt buộc dùng goto",
+    "Không cần đặt tên biến",
+    "Luôn không có tham số"
+  ], answer:0, explain:"Slide: giúp thấy cấu trúc điều khiển rõ hơn."},
+  {id:"C4Q12", tag:["Ưu điểm"], text:"Slide nêu CTC hỗ trợ phát hiện và sửa lỗi vì:", options:[
+    "Chia nhỏ bài toán, khoanh vùng dễ hơn",
+    "Không cần test",
+    "Không cần compiler",
+    "Không có nhánh rẽ"
+  ], answer:0, explain:"Slide: modular hóa giúp debug dễ hơn."},
+
+  // Mô hình cài đặt, procedure vs function
+  {id:"C4Q13", tag:["Mô hình CTC"], text:"Trong điều khiển tuần tự (imperative), slide phân biệt:", options:[
+    "Thủ tục và hàm",
+    "Template và macro",
+    "Horn clause và fact",
+    "Thread và process"
+  ], answer:0, explain:"Imperative: procedure (khối lệnh thực hiện chức năng) và function (trả về 1 kết quả)."},
+  {id:"C4Q14", tag:["Mô hình CTC"], text:"Theo slide, hàm trong imperative là:", options:[
+    "Một khối câu lệnh trả về một kết quả duy nhất",
+    "Một khối câu lệnh không bao giờ trả về",
+    "Một biến toàn cục",
+    "Một kiểu dữ liệu"
+  ], answer:0, explain:"Slide: function trả về 1 kết quả duy nhất."},
+  {id:"C4Q15", tag:["Mô hình CTC"], text:"Theo slide, ngôn ngữ C:", options:[
+    "Không phân biệt hàm và thủ tục",
+    "Chỉ có thủ tục, không có hàm",
+    "Chỉ có hàm, không có thủ tục",
+    "Chỉ có template"
+  ], answer:0, explain:"Slide nêu: C không phân biệt hàm và thủ tục."},
+
+  // Đặc tả CTC: formal/actual, header/body
+  {id:"C4Q16", tag:["Đặc tả"], text:"Theo slide, đặc tả CTC bao gồm (ít nhất):", options:[
+    "Tên; số lượng/thứ tự/kiểu tham số; tham số hình thức & thực; header/body; số lượng & kiểu kết quả trả về",
+    "Chỉ tên và comment",
+    "Chỉ body (không cần header)",
+    "Chỉ kiểu trả về"
+  ], answer:0, explain:"Slide liệt kê đầy đủ thành phần đặc tả."},
+  {id:"C4Q17", tag:["Đặc tả"], text:"Theo slide, “tham số hình thức” là:", options:[
+    "Danh sách tham số dùng trong CTC ở phần header",
+    "Giá trị truyền vào khi gọi hàm",
+    "Một biến toàn cục",
+    "Địa chỉ trả về"
+  ], answer:0, explain:"Formal parameters nằm trong header của CTC."},
+  {id:"C4Q18", tag:["Đặc tả"], text:"Theo slide, “tham số thực” là:", options:[
+    "Giá trị hoặc địa chỉ ô nhớ dùng trong lời gọi CTC",
+    "Danh sách tham số trong header",
+    "Một vùng nhớ stack của callee",
+    "Một biến tĩnh"
+  ], answer:0, explain:"Actual parameters dùng trong lời gọi; có thể là giá trị/địa chỉ."},
+  {id:"C4Q19", tag:["Đặc tả"], text:"Theo slide, header CTC được tạo bởi:", options:[
+    "Tên + tham số hình thức",
+    "Tên + thân (body)",
+    "Chỉ thân (body)",
+    "Tên + biến cục bộ"
+  ], answer:0, explain:"Header = name + formal parameter list."},
+  {id:"C4Q20", tag:["Đặc tả"], text:"Theo slide, phần thân (body) của CTC có thể gồm:", options:[
+    "Khai báo, các câu lệnh, v.v.",
+    "Chỉ tham số hình thức",
+    "Chỉ địa chỉ trả về",
+    "Chỉ static link"
+  ], answer:0, explain:"Body gồm khai báo, statement, ..."},
+  {id:"C4Q21", tag:["Thiết kế"], text:"Các yếu tố thiết kế CTC (theo slide) KHÔNG bao gồm:", options:[
+    "Chọn font chữ cho code",
+    "Hình thức truyền tham số",
+    "Có kiểm tra kiểu hay không",
+    "Biến cục bộ tĩnh hay động"
+  ], answer:0, explain:"Slide liệt kê các yếu tố về tham số, type checking, local variables, nested, overloaded, generic; không nói về font."},
+
+  // Truyền tham số: các mô hình
+  {id:"C4Q22", tag:["Truyền tham số"], text:"Slide nêu 4 cách truyền tham số khi gọi CTC:", options:[
+    "Pass-by-value, pass-by-result, pass-by-value-result, pass-by-reference",
+    "Pass-by-copy, pass-by-move, pass-by-swap, pass-by-share",
+    "Pass-by-stack, pass-by-heap, pass-by-reg, pass-by-cache",
+    "Pass-by-const, pass-by-volatile, pass-by-static, pass-by-dynamic"
+  ], answer:0, explain:"4 mô hình truyền tham số đúng như slide."},
+
+  // Pass-by-value (In)
+  {id:"C4Q23", tag:["Truyền tham số"], text:"Pass-by-value (In mode) theo slide có ý nghĩa:", options:[
+    "Giá trị tham số thực được dùng để truyền vào tham số hình thức tương ứng (thường bằng copy)",
+    "Tham số thực không truyền giá trị vào CTC",
+    "Chỉ truyền địa chỉ ô nhớ",
+    "Copy ngược từ CTC ra caller"
+  ], answer:0, explain:"In mode: copy giá trị từ actual vào formal."},
+  {id:"C4Q24", tag:["Truyền tham số"], text:"Theo slide, pass-by-value có nhược điểm:", options:[
+    "Tốn không gian lưu trữ và có thể mất thời gian do copy",
+    "Luôn gây alias",
+    "Không thể dùng với biến",
+    "Bắt buộc phải dùng con trỏ"
+  ], answer:0, explain:"Slide: copy -> thêm storage và thời gian; giá trị cuối cùng của actual không đổi sau khi CTC kết thúc."},
+  {id:"C4Q25", tag:["Truyền tham số"], text:"Theo slide, trong pass-by-value, trị cuối cùng của tham số thực:", options:[
+    "Bị mất (không nhận thay đổi từ CTC) khi CTC kết thúc",
+    "Luôn được cập nhật bằng trị của tham số hình thức",
+    "Không bao giờ tồn tại",
+    "Luôn tăng 1"
+  ], answer:0, explain:"Slide: final value của actual không bị thay đổi bởi callee (do copy)."},
+
+  // Pass-by-result (Out)
+  {id:"C4Q26", tag:["Truyền tham số"], text:"Pass-by-result (Out mode) theo slide:", options:[
+    "Không truyền giá trị vào CTC; tham số hình thức như biến cục bộ và copy trở lại khi kết thúc",
+    "Copy giá trị từ actual vào formal lúc gọi",
+    "Truyền địa chỉ; mọi thay đổi phản ánh ngay",
+    "Chỉ áp dụng cho hằng số"
+  ], answer:0, explain:"Out mode: chỉ trả kết quả về; không có input."},
+  {id:"C4Q27", tag:["Truyền tham số"], text:"Theo slide, pass-by-result yêu cầu tham số thực phải là:", options:[
+    "Một biến (có ô nhớ)",
+    "Một hằng số",
+    "Một biểu thức bất kỳ",
+    "Một literal chuỗi"
+  ], answer:0, explain:"Out mode cần nơi để ghi kết quả: actual phải là variable."},
+  {id:"C4Q28", tag:["Truyền tham số"], text:"Slide cảnh báo vấn đề “đụng độ tham số” (ví dụ Sub(p1,p1)) trong out mode vì:", options:[
+    "Copy-back nhiều lần có thể ghi đè kết quả theo thứ tự copy",
+    "Không thể copy vào stack",
+    "Không có địa chỉ trả về",
+    "Không có tham số hình thức"
+  ], answer:0, explain:"Nếu hai formal map cùng một actual, lần copy sau sẽ ghi đè theo thứ tự."},
+
+  // Pass-by-value-result (Inout)
+  {id:"C4Q29", tag:["Truyền tham số"], text:"Pass-by-value-result (Inout mode) là:", options:[
+    "Kết hợp pass-by-value và pass-by-result",
+    "Chỉ truyền địa chỉ (reference) ngay từ đầu",
+    "Chỉ copy từ callee ra caller",
+    "Chỉ dùng trong logic programming"
+  ], answer:0, explain:"Slide: Inout = pass-by-value + pass-by-result."},
+  {id:"C4Q30", tag:["Truyền tham số"], text:"Theo slide, pass-by-value-result cần:", options:[
+    "Không gian lưu trữ cục bộ cho tham số hình thức và copy-in/copy-out",
+    "Không cần stack",
+    "Không cho phép tham số là biến",
+    "Chỉ dùng với pointer"
+  ], answer:0, explain:"Inout: formal cần storage; copy-in và copy-out."},
+  {id:"C4Q31", tag:["Truyền tham số"], text:"Theo slide, nhược điểm của pass-by-value-result:", options:[
+    "Thừa hưởng nhược điểm của truyền tham trị và truyền kết quả",
+    "Luôn nhanh hơn truyền tham trị",
+    "Không thể dùng với biến",
+    "Không thể dùng với số nguyên"
+  ], answer:0, explain:"Slide nêu: có các nhược điểm của cả by-value và by-result."},
+
+  // Pass-by-reference
+  {id:"C4Q32", tag:["Truyền tham số"], text:"Pass-by-reference theo slide là:", options:[
+    "Truyền bằng đường dẫn (có thể là địa chỉ ô nhớ); tham số hình thức là pointer",
+    "Copy giá trị vào vùng nhớ tạm",
+    "Chỉ trả kết quả cuối",
+    "Chỉ truyền qua thanh ghi"
+  ], answer:0, explain:"Slide: reference truyền địa chỉ; formal như pointer."},
+  {id:"C4Q33", tag:["Truyền tham số"], text:"Theo slide, ưu điểm của pass-by-reference:", options:[
+    "Hiệu quả hơn vì không cần không gian lưu trữ để copy dữ liệu",
+    "Luôn tránh alias",
+    "Luôn truy xuất nhanh hơn truyền tham trị",
+    "Không thể thay đổi dữ liệu"
+  ], answer:0, explain:"Slide: không cần storage copy; hiệu quả về không gian."},
+  {id:"C4Q34", tag:["Truyền tham số"], text:"Theo slide, nhược điểm của pass-by-reference:", options:[
+    "Có thể gặp vấn đề alias không mong đợi vì truy xuất không cục bộ",
+    "Không thể dùng stack",
+    "Không thể truyền mảng",
+    "Không thể truyền biến"
+  ], answer:0, explain:"Slide: alias và truy xuất không cục bộ; cũng có ghi truy xuất chậm hơn so với by-value."},
+
+  // Cài đặt bằng stack
+  {id:"C4Q35", tag:["Cài đặt/Stack"], text:"Theo slide, hầu hết các NNLT dùng cấu trúc nào để xây dựng cơ chế truyền tham số?", options:[
+    "Stack",
+    "Queue",
+    "Heap",
+    "Hash table"
+  ], answer:0, explain:"Slide: hầu hết dùng stack cho cơ chế truyền tham số."},
+  {id:"C4Q36", tag:["Cài đặt/Stack"], text:"Theo slide, với pass-by-value, hệ thống sẽ:", options:[
+    "Copy giá trị tham số thực vào stack tương ứng tham số hình thức",
+    "Chỉ lưu địa chỉ của tham số thực trong stack",
+    "Copy từ stack về tham số thực ngay khi gọi",
+    "Không dùng stack"
+  ], answer:0, explain:"By-value: copy-in vào stack."},
+  {id:"C4Q37", tag:["Cài đặt/Stack"], text:"Theo slide, với pass-by-reference, hệ thống sẽ:", options:[
+    "Chỉ cần lưu địa chỉ ô nhớ vào stack",
+    "Copy toàn bộ giá trị vào stack",
+    "Không thể cài đặt bằng stack",
+    "Luôn phải dùng heap"
+  ], answer:0, explain:"By-reference: lưu address trong stack."},
+
+  // Các NNLT cụ thể
+  {id:"C4Q38", tag:["NNLT cụ thể"], text:"Theo slide, C chủ yếu dùng:", options:[
+    "Truyền tham trị; và truyền quy chiếu khi tham số hình thức là con trỏ",
+    "Luôn truyền kết quả",
+    "Luôn truyền trị-kết quả",
+    "Chỉ truyền quy chiếu"
+  ], answer:0, explain:"Slide: C truyền tham trị; truyền quy chiếu qua pointer."},
+  {id:"C4Q39", tag:["NNLT cụ thể"], text:"Theo slide, Java:", options:[
+    "Tất cả tham số truyền tham trị; tham số đối tượng truyền quy chiếu",
+    "Luôn truyền kết quả",
+    "Luôn truyền trị-kết quả",
+    "Chỉ truyền bằng con trỏ như C"
+  ], answer:0, explain:"Theo mô tả slide: Java by-value; object parameters theo quy chiếu."},
+  {id:"C4Q40", tag:["NNLT cụ thể"], text:"Theo slide, C#:", options:[
+    "Mặc định truyền tham trị; có thể chỉ định truyền bằng ref",
+    "Luôn truyền quy chiếu",
+    "Không hỗ trợ truyền tham số",
+    "Chỉ truyền kết quả"
+  ], answer:0, explain:"Slide: C# default by-value; ref điều khiển truyền tham số."},
+  {id:"C4Q41", tag:["NNLT cụ thể"], text:"Theo slide, truyền tham số trong Python:", options:[
+    "Truyền tham trị cho đối tượng không thể thay đổi; truyền tham biến/quy chiếu cho đối tượng có thể thay đổi",
+    "Luôn truyền tham trị cho mọi đối tượng",
+    "Luôn truyền quy chiếu cho mọi đối tượng",
+    "Chỉ truyền kết quả"
+  ], answer:0, explain:"Slide: immutable by-value; mutable by-reference/biến."},
+  {id:"C4Q42", tag:["NNLT cụ thể"], text:"Trong ví dụ increment(x) với y=1, sau khi gọi increment(y) thì y vẫn là 1 vì:", options:[
+    "Số nguyên là immutable nên truyền theo tham trị (thao tác x+=1 không làm đổi y bên ngoài)",
+    "Vì Python không cho phép cộng",
+    "Vì x là biến toàn cục",
+    "Vì hàm increment bị lỗi"
+  ], answer:0, explain:"Slide minh họa: immutable -> cập nhật chỉ làm x tham chiếu đối tượng mới; y bên ngoài không đổi."},
+  {id:"C4Q43", tag:["NNLT cụ thể"], text:"Trong ví dụ append_element(my_list,4), danh sách my_list thay đổi vì:", options:[
+    "List là mutable nên truyền theo tham biến/quy chiếu; append sửa trực tiếp đối tượng",
+    "List là immutable",
+    "Hàm append_element trả về list mới bắt buộc",
+    "Do Python auto copy list"
+  ], answer:0, explain:"Mutable object: thay đổi nội dung phản ánh ra ngoài."},
+  {id:"C4Q44", tag:["NNLT cụ thể"], text:"Ví dụ changeme(mylist) gán mylist = [1,2,3,4] trong hàm nhưng list bên ngoài không đổi vì:", options:[
+    "Gán lại biến tham số chỉ đổi tham chiếu cục bộ, không đổi đối tượng bên ngoài",
+    "Python luôn deep copy tham số",
+    "List không thay đổi được",
+    "Do return thiếu giá trị"
+  ], answer:0, explain:"Rebinding tên cục bộ không ảnh hưởng tham chiếu bên ngoài; chỉ mutate đối tượng mới ảnh hưởng."},
+
+  // Kiểm tra kiểu tham số
+  {id:"C4Q45", tag:["Kiểm tra kiểu"], text:"Slide nhấn mạnh kiểm tra kiểu tham số là cần thiết chủ yếu vì:", options:[
+    "Độ tin cậy (reliability)",
+    "Tăng dung lượng ổ cứng",
+    "Giảm số lượng hàm",
+    "Không liên quan"
+  ], answer:0, explain:"Slide: type checking cần thiết cho reliability."},
+  {id:"C4Q46", tag:["Kiểm tra kiểu"], text:"Theo slide, Pascal, FORTRAN 90, Java, Ada:", options:[
+    "Luôn luôn kiểm tra kiểu tham số",
+    "Không kiểm tra kiểu",
+    "Chỉ kiểm tra kiểu khi chạy",
+    "Chỉ kiểm tra kiểu cho biến toàn cục"
+  ], answer:0, explain:"Slide: Pascal/FORTRAN 90/Java/Ada luôn kiểm tra kiểu."},
+  {id:"C4Q47", tag:["Kiểm tra kiểu"], text:"Theo slide, FORTRAN 77 và original C:", options:[
+    "Không kiểm tra kiểu",
+    "Luôn kiểm tra kiểu",
+    "Luôn kiểm tra kiểu động",
+    "Chỉ kiểm tra kiểu cho pointer"
+  ], answer:0, explain:"Slide: FORTRAN 77 và original C không type check."},
+
+  // Overloaded & Generic
+  {id:"C4Q48", tag:["Overloading/Generic"], text:"Theo slide, “chương trình con đa năng (overloaded)” là:", options:[
+    "CTC có nhiều phiên bản trùng tên; trình biên dịch chọn phiên bản phù hợp dựa trên tham số",
+    "CTC chạy song song nhiều luồng",
+    "CTC chỉ có một tham số",
+    "CTC chỉ dùng cho số thực"
+  ], answer:0, explain:"Slide: overloaded = nhiều phiên bản cùng tên; chọn theo params."},
+  {id:"C4Q49", tag:["Overloading/Generic"], text:"Theo slide, các phiên bản overloaded có chung:", options:[
+    "Một protocol (giao thức) chung",
+    "Một địa chỉ trả về chung",
+    "Một vùng nhớ stack chung",
+    "Một biến tĩnh bắt buộc"
+  ], answer:0, explain:"Slide: tất cả phiên bản có chung protocol."},
+  {id:"C4Q50", tag:["Overloading/Generic"], text:"Ví dụ MyAbs(int), MyAbs(long), MyAbs(double) minh họa:", options:[
+    "Trình biên dịch chọn phiên bản dựa vào kiểu tham số",
+    "Truyền tham trị-kết quả",
+    "Truyền tham số theo stack không cần copy",
+    "Đệ quy bắt buộc"
+  ], answer:0, explain:"Slide: overload resolution theo kiểu tham số."},
+  {id:"C4Q51", tag:["Overloading/Generic"], text:"Theo slide, “CTC chung (generic)/đa hình (polymorphic)” là:", options:[
+    "Một tên CTC chấp nhận tham số có nhiều kiểu khác nhau",
+    "Một CTC chỉ nhận một kiểu duy nhất",
+    "Một CTC không có tham số",
+    "Một CTC chỉ dùng cho mảng"
+  ], answer:0, explain:"Slide: generic/polymorphic subprogram chấp nhận nhiều kiểu."},
+  {id:"C4Q52", tag:["Overloading/Generic"], text:"Theo slide, CTC đa năng (overloaded) là:", options:[
+    "Trường hợp đặc biệt của CTC chung (generic)",
+    "Ngược lại: generic là trường hợp đặc biệt của overloaded",
+    "Không liên quan nhau",
+    "Luôn mâu thuẫn nhau"
+  ], answer:0, explain:"Slide: overloaded là một trường hợp đặc biệt của generic."},
+  {id:"C4Q53", tag:["Overloading/Generic"], text:"Theo slide, tham số chung mô tả các kiểu khác nhau gọi là:", options:[
+    "Tham số đa hình (parametric polymorphism)",
+    "Tham số tĩnh (static parameter)",
+    "Tham số địa chỉ (address parameter)",
+    "Tham số mặc định (default parameter)"
+  ], answer:0, explain:"Slide: tham số mô tả kiểu gọi là parametric polymorphism."},
+  {id:"C4Q54", tag:["Overloading/Generic"], text:"Ví dụ template max(Type first, Type second) minh họa:", options:[
+    "CTC chung (generic) bằng template",
+    "Truyền tham số out mode",
+    "Lệnh switch-case",
+    "Tính bất biến (immutability)"
+  ], answer:0, explain:"Template là ví dụ generic subprogram."},
+
+  // Biến cục bộ static
+  {id:"C4Q55", tag:["Biến tĩnh"], text:"Theo slide, biến cục bộ static là loại biến:", options:[
+    "Vừa mang tính chất biến toàn cục vừa mang tính chất biến cục bộ",
+    "Chỉ là biến toàn cục",
+    "Chỉ là biến cục bộ, mất đi sau mỗi lần gọi",
+    "Chỉ tồn tại trong heap"
+  ], answer:0, explain:"Slide: biến tĩnh là “lưỡng tính” giữa global và local."},
+  {id:"C4Q56", tag:["Biến tĩnh"], text:"Theo slide, biến static:", options:[
+    "Không mất đi khi khối lệnh kết thúc; vẫn nằm trong vùng nhớ và được cập nhật khi khối được gọi lại",
+    "Luôn bị hủy sau khi hàm trả về",
+    "Luôn được cấp phát trên stack mỗi lần gọi",
+    "Không thể thay đổi"
+  ], answer:0, explain:"Slide: static persists qua các lần gọi."},
+  {id:"C4Q57", tag:["Biến tĩnh"], text:"Theo slide, biến static chỉ có thể được sử dụng:", options:[
+    "Trong khối lệnh mà nó được khai báo",
+    "Ở mọi nơi trong chương trình",
+    "Chỉ trong main",
+    "Chỉ trong file khác"
+  ], answer:0, explain:"Slide: scope vẫn cục bộ trong block."},
+
+  // Subprogram linkage (call/return)
+  {id:"C4Q58", tag:["Liên kết call/return"], text:"Theo slide, “subprogram linkage” là:", options:[
+    "Tác vụ gọi (call) và trả về (return) của chương trình con",
+    "Cấu trúc dữ liệu lưu biến toàn cục",
+    "Một phép toán logic Horn clause",
+    "Một quy tắc ưu tiên toán tử"
+  ], answer:0, explain:"Slide: call + return gọi chung là subprogram linkage."},
+  {id:"C4Q59", tag:["Liên kết call/return"], text:"Trong bước Call (theo slide), KHÔNG bao gồm:", options:[
+    "Giải phóng toàn bộ stack ngay lập tức",
+    "Lưu hiện trạng thực thi của caller",
+    "Thực hiện truyền tham số",
+    "Chuyển địa chỉ trả về cho callee và chuyển quyền điều khiển"
+  ], answer:0, explain:"Slide: call gồm save state, pass params, pass return address, transfer control; không có việc giải phóng stack."},
+  {id:"C4Q60", tag:["Liên kết call/return"], text:"Trong bước Return (theo slide), có thể bao gồm:", options:[
+    "Copy-back với truyền trị-kết quả; chuyển giá trị hàm; phục hồi trạng thái caller; trả quyền điều khiển",
+    "Luôn gọi đệ quy thêm một lần",
+    "Luôn thay đổi địa chỉ trả về",
+    "Luôn xóa biến toàn cục"
+  ], answer:0, explain:"Slide mô tả các bước return."},
+
+  // Activation record / Stack
+  {id:"C4Q61", tag:["Bản hoạt động/Stack"], text:"Theo slide, phần noncode (biến cục bộ, dữ liệu thay đổi) của một CTC thực thi có layout gọi là:", options:[
+    "Bản hoạt động (activation record/activation)",
+    "Dynamic chain",
+    "Protocol",
+    "Garbage collection"
+  ], answer:0, explain:"Slide: layout của noncode gọi là activation (bản hoạt động)."},
+  {id:"C4Q62", tag:["Bản hoạt động/Stack"], text:"Theo slide, “một thể hiện (instance) bản hoạt động” là:", options:[
+    "Mẫu cụ thể của bản hoạt động (dữ liệu hoạt động của chương trình con) cho một lần gọi",
+    "Luôn là một khối code cố định",
+    "Chỉ tồn tại một lần cho cả chương trình",
+    "Không liên quan đến recursion"
+  ], answer:0, explain:"Instance là activation record cho một lần gọi cụ thể."},
+  {id:"C4Q63", tag:["Bản hoạt động/Stack"], text:"Theo slide, CTC phức tạp cần hỗ trợ đệ quy vì:", options:[
+    "Đệ quy tạo đồng thời nhiều thể hiện bản hoạt động, mỗi lần gọi cần bản copy tham số/biến cục bộ/địa chỉ trả về",
+    "Đệ quy không cần bản hoạt động",
+    "Đệ quy không dùng stack",
+    "Đệ quy chỉ chạy một lần"
+  ], answer:0, explain:"Slide: recursion => nhiều activation record song song."},
+  {id:"C4Q64", tag:["Bản hoạt động/Stack"], text:"Theo slide, run-time stack được dùng để:", options:[
+    "Xác định bản hoạt động động khi gọi chương trình con và quản lý call/return",
+    "Lưu trữ source code",
+    "Lưu trữ file hệ thống",
+    "Thay thế hoàn toàn heap"
+  ], answer:0, explain:"Slide: activation record được xác định động trên run-time stack."},
+  {id:"C4Q65", tag:["Bản hoạt động/Stack"], text:"Theo slide, dynamic link trong activation record trỏ tới:", options:[
+    "Đỉnh của bản hoạt động của caller",
+    "Đáy của bản hoạt động cha theo phạm vi tĩnh",
+    "Vùng heap của callee",
+    "Đầu chương trình"
+  ], answer:0, explain:"Slide: dynamic link trỏ đến đỉnh activation record của caller."},
+  {id:"C4Q66", tag:["Bản hoạt động/Stack"], text:"Theo slide, tập hợp dynamic links trong stack tại một thời điểm gọi là:", options:[
+    "Dynamic chain (call chain)",
+    "Static chain",
+    "Local offset",
+    "Protocol"
+  ], answer:0, explain:"Slide: dynamic chain/call chain."},
+  {id:"C4Q67", tag:["Bản hoạt động/Stack"], text:"Theo slide, local_offset dùng để:", options:[
+    "Truy xuất biến cục bộ bằng offset của nó trong bản hoạt động",
+    "Chọn phiên bản overloaded",
+    "Chỉ định kiểu template",
+    "Cấp phát heap"
+  ], answer:0, explain:"Slide: local variables accessible via offsets in activation record."},
+  {id:"C4Q68", tag:["Bản hoạt động/Stack"], text:"Theo slide, local_offset của biến cục bộ có thể được xác định bởi:", options:[
+    "Trình biên dịch ở thời điểm dịch hoặc thời điểm thực thi",
+    "Chỉ người dùng bằng tay",
+    "Chỉ hệ điều hành khi tắt máy",
+    "Không thể xác định"
+  ], answer:0, explain:"Slide: local_offset có thể xác định compile-time hoặc runtime."},
+
+  // Nested subprogram & static chain
+  {id:"C4Q69", tag:["CTC lồng nhau"], text:"Theo slide, một số NNLT có phạm vi tĩnh (Fortran 95, Ada, JavaScript) cho phép:", options:[
+    "CTC lồng nhau và truy xuất biến không cục bộ trong stack",
+    "Không cho phép dùng stack",
+    "Chỉ cho phép hàm không tham số",
+    "Chỉ cho phép biến toàn cục"
+  ], answer:0, explain:"Slide: static scope + nested subprograms; access non-local variables."},
+  {id:"C4Q70", tag:["CTC lồng nhau"], text:"Theo slide, static chain là:", options:[
+    "Tập hợp các static links liên kết các bản hoạt động để truy xuất biến không cục bộ",
+    "Tập hợp các dynamic links",
+    "Một danh sách tham số hình thức",
+    "Một cơ chế chọn overload"
+  ], answer:0, explain:"Slide: static chain dùng static links để truy xuất non-local variables."},
+  {id:"C4Q71", tag:["CTC lồng nhau"], text:"Theo slide, static link trong một instance activation record của CTC là pointer trỏ tới:", options:[
+    "Phần dưới cùng của instance activation record của CTC cha (enclosing subprogram)",
+    "Đỉnh activation record của caller",
+    "Một ô nhớ bất kỳ trên heap",
+    "Đầu chương trình"
+  ], answer:0, explain:"Slide: static link trỏ xuống đáy activation record cha để truy xuất biến không cục bộ."}
+];
+const BANK_BONUS = [
+  // ==========================
+  // Functional Programming (FP)
+  // ==========================
+  {id:"FP01", tag:["FP","Khái niệm"], type:"multi",
+   text:"Đâu là đặc trưng thường gắn với lập trình hàm (functional programming)?",
+   options:[
+     "Hàm thuần (pure function) – không gây side-effect",
+     "Tính bất biến (immutability) được khuyến khích",
+     "Chương trình chủ yếu là chuỗi lệnh gán thay đổi trạng thái",
+     "Hàm là “first-class” (có thể gán cho biến, truyền tham số, trả về)",
+     "Hay dùng đệ quy thay cho vòng lặp"
+   ],
+   answer:[0,1,3,4],
+   explain:"FP thường nhấn mạnh hàm thuần, bất biến, first-class functions và recursion/HOF; không nhấn mạnh state mutation."},
+
+  {id:"FP02", tag:["FP","Khái niệm"], type:"single",
+   text:"“Referential transparency” nghĩa là:",
+   options:[
+     "Một biểu thức có thể thay bằng giá trị của nó mà không làm đổi hành vi chương trình",
+     "Một hàm luôn chạy nhanh nhất có thể",
+     "Một biến chỉ tồn tại trong một scope",
+     "Một hàm luôn có ít nhất 2 tham số"
+   ],
+   answer:0,
+   explain:"Tính tham chiếu minh bạch: thay thế biểu thức bằng kết quả không đổi ngữ nghĩa."},
+
+  {id:"FP03", tag:["FP","Khái niệm"], type:"multi",
+   text:"Đâu là lợi ích thường được nêu của hàm thuần và bất biến?",
+   options:[
+     "Dễ suy luận và dễ kiểm thử (test)",
+     "Tránh race condition/đồng bộ hóa phức tạp khi song song hóa",
+     "Luôn giảm độ phức tạp Big-O",
+     "Dễ cache/memoize kết quả",
+     "Tự động tránh mọi lỗi runtime"
+   ],
+   answer:[0,1,3],
+   explain:"Pure+immutable giúp reasoning/test, an toàn hơn khi concurrency, dễ memoization; không đảm bảo giảm Big-O hay tránh mọi lỗi."},
+
+  {id:"FP04", tag:["FP","HOF"], type:"single",
+   text:"Một “higher-order function” (HOF) là hàm:",
+   options:[
+     "Nhận hàm làm tham số hoặc trả về một hàm",
+     "Chỉ hoạt động với số nguyên",
+     "Luôn đệ quy",
+     "Không có tham số"
+   ],
+   answer:0,
+   explain:"HOF: input/output có thể là function."},
+
+  {id:"FP05", tag:["FP","HOF"], type:"single",
+   text:"Trong FP, cặp thao tác phổ biến map/filter có ý nghĩa gần đúng là:",
+   options:[
+     "map: biến đổi từng phần tử; filter: giữ lại phần tử thỏa điều kiện",
+     "map: sắp xếp; filter: đảo mảng",
+     "map: tìm kiếm; filter: thay thế",
+     "map: nén; filter: giải nén"
+   ],
+   answer:0,
+   explain:"map áp dụng hàm lên từng phần tử, filter chọn phần tử theo predicate."},
+
+  {id:"FP06", tag:["FP","Fold/Reduce"], type:"single",
+   text:"fold/reduce thường dùng để:",
+   options:[
+     "Gộp một danh sách về một giá trị (tổng, tích, concat, ...)",
+     "Tạo thêm phần tử ngẫu nhiên",
+     "Sắp xếp danh sách",
+     "Tách chuỗi theo dấu cách"
+   ],
+   answer:0,
+   explain:"fold/reduce là phép gộp/accumulate."},
+
+  {id:"FP07", tag:["FP","Đệ quy"], type:"single",
+   text:"“Tail recursion” (đệ quy đuôi) là khi:",
+   options:[
+     "Lời gọi đệ quy là thao tác cuối cùng của hàm",
+     "Hàm gọi lại chính nó 2 lần",
+     "Hàm chỉ dùng biến toàn cục",
+     "Hàm không có điều kiện dừng"
+   ],
+   answer:0,
+   explain:"Tail recursion: sau lời gọi đệ quy không còn phép tính nào nữa (có thể tối ưu thành loop)."},
+
+  {id:"FP08", tag:["FP","Đệ quy"], type:"multi",
+   text:"Điều nào đúng về tail-call optimization (TCO)?",
+   options:[
+     "TCO có thể biến tail recursion thành vòng lặp, giảm dùng stack",
+     "TCO bắt buộc có trong mọi ngôn ngữ lập trình",
+     "TCO chỉ áp dụng cho hàm không có tham số",
+     "Nếu không có TCO, tail recursion sâu có thể gây stack overflow"
+   ],
+   answer:[0,3],
+   explain:"TCO tối ưu lời gọi đệ quy đuôi; không phải ngôn ngữ nào cũng có; thiếu TCO có thể tràn stack."},
+
+  {id:"FP09", tag:["FP","Lazy"], type:"single",
+   text:"“Lazy evaluation” (đánh giá lười) là:",
+   options:[
+     "Chỉ tính giá trị khi cần dùng tới",
+     "Luôn tính trước mọi biểu thức",
+     "Không bao giờ tính giá trị",
+     "Chỉ áp dụng cho số thực"
+   ],
+   answer:0,
+   explain:"Lazy: compute-on-demand."},
+
+  {id:"FP10", tag:["FP","Lazy"], type:"multi",
+   text:"Ưu/nhược điểm thường gặp của lazy evaluation là:",
+   options:[
+     "Có thể tạo cấu trúc vô hạn (infinite list/stream) hữu ích",
+     "Có thể tránh tính toán không cần thiết",
+     "Luôn giảm dùng bộ nhớ",
+     "Dễ gây khó debug do thứ tự tính không rõ ràng",
+     "Luôn làm chương trình nhanh hơn"
+   ],
+   answer:[0,1,3],
+   explain:"Lazy giúp infinite structures và tránh tính thừa; nhưng có thể khó debug, không luôn ít RAM/nhanh hơn."},
+
+  // Exercise: Haskell/ML-style reasoning (conceptual)
+  {id:"FP11", tag:["FP","Bài tập","HOF"], type:"single",
+   text:"Giả sử xs = [1,2,3,4]. Giá trị của map (\\x -> x*x) xs là:",
+   options:["[1,4,9,16]","[2,4,6,8]","[1,8,27,64]","[16,9,4,1]"],
+   answer:0,
+   explain:"map bình phương từng phần tử."},
+
+  {id:"FP12", tag:["FP","Bài tập","Filter"], type:"single",
+   text:"Giả sử xs = [1,2,3,4,5,6]. filter even xs sẽ cho:",
+   options:["[2,4,6]","[1,3,5]","[1,2,3]","[6,4,2]"],
+   answer:0,
+   explain:"filter even giữ lại số chẵn."},
+
+  {id:"FP13", tag:["FP","Bài tập","Fold/Reduce"], type:"single",
+   text:"Giả sử foldl (+) 0 [1,2,3,4] bằng:",
+   options:["10","24","0","9"],
+   answer:0,
+   explain:"Cộng dồn: (((0+1)+2)+3)+4 = 10."},
+
+  {id:"FP14", tag:["FP","Bài tập","Fold"], type:"single",
+   text:"Giả sử foldr (:) [] [1,2,3] bằng:",
+   options:["[1,2,3]","[3,2,1]","[]","[1,3]"],
+   answer:0,
+   explain:"foldr (:) tái tạo list y hệt."},
+
+  {id:"FP15", tag:["FP","Bài tập","Đệ quy"], type:"single",
+   text:"Hàm factorial chuẩn thỏa mãn điều kiện dừng nào?",
+   options:[
+     "fact(0)=1 (hoặc fact(1)=1 tùy định nghĩa) và giảm dần n",
+     "fact(n)=n+fact(n-1) với n giảm dần",
+     "fact(n) không có điều kiện dừng",
+     "fact(n) chỉ dùng vòng lặp while"
+   ],
+   answer:0,
+   explain:"factorial cần base case (0 hoặc 1) và bước đệ quy n*fact(n-1)."},
+
+  {id:"FP16", tag:["FP","Lambda calculus"], type:"single",
+   text:"Trong lambda calculus, biểu thức (\\x. x) y sẽ beta-reduce thành:",
+   options:["y","x","(\\x. y)","(\\y. y) y"],
+   answer:0,
+   explain:"Hàm đồng nhất áp dụng lên y cho y."},
+
+  {id:"FP17", tag:["FP","Lambda calculus"], type:"multi",
+   text:"Trong lambda calculus, alpha-conversion dùng để:",
+   options:[
+     "Đổi tên biến bị ràng buộc (bound variable) mà không đổi nghĩa",
+     "Tránh bắt biến (variable capture) khi thay thế",
+     "Tính giá trị số học trực tiếp",
+     "Đổi tên biến tự do (free variable) tùy ý"
+   ],
+   answer:[0,1],
+   explain:"Alpha-conversion đổi tên biến bound để tránh capture; không đổi free variable tùy ý."},
+
+  {id:"FP18", tag:["FP","Pattern matching"], type:"multi",
+   text:"Trong ngôn ngữ hàm kiểu ML/Haskell, pattern matching thường dùng để:",
+   options:[
+     "Phân rã cấu trúc dữ liệu (list/tuple/tree)",
+     "Thay thế hoàn toàn type system",
+     "Viết nhánh theo dạng dữ liệu một cách rõ ràng",
+     "Viết recursion trên cấu trúc dữ liệu tự nhiên hơn"
+   ],
+   answer:[0,2,3],
+   explain:"Pattern matching giúp destructure và viết nhánh/recursion rõ ràng; không thay thế type system."},
+
+  {id:"FP19", tag:["FP","Type system"], type:"single",
+   text:"Type inference (suy diễn kiểu) nghĩa là:",
+   options:[
+     "Compiler tự suy ra kiểu của biểu thức/biến mà không cần khai báo tường minh",
+     "Programmer phải khai báo kiểu cho mọi biến",
+     "Kiểu chỉ được xác định lúc runtime",
+     "Không có kiểm tra kiểu"
+   ],
+   answer:0,
+   explain:"Type inference: tự suy ra kiểu (ví dụ Hindley–Milner)."},
+
+  // ==========================
+  // Logic Programming (general)
+  // ==========================
+  {id:"LG01", tag:["Logic","Khái niệm"], type:"single",
+   text:"Lập trình logic mô tả chương trình chủ yếu bằng:",
+   options:[
+     "Các mệnh đề/luật (facts & rules) và truy vấn (queries)",
+     "Chuỗi lệnh gán và vòng lặp",
+     "Các lớp và đối tượng",
+     "Các macro tiền xử lý"
+   ],
+   answer:0,
+   explain:"Logic programming: knowledge base (facts/rules) + query; hệ suy diễn tìm nghiệm."},
+
+  {id:"LG02", tag:["Logic","Khái niệm"], type:"multi",
+   text:"Trong lập trình logic, hệ thực thi thường dựa trên:",
+   options:[
+     "Unification (hợp nhất) để khớp mục tiêu với luật",
+     "Backtracking để thử các lựa chọn",
+     "Đánh giá theo thứ tự bắt buộc như C",
+     "Resolution (suy diễn) cho Horn clauses"
+   ],
+   answer:[0,1,3],
+   explain:"Logic/Prolog dựa trên unification + backtracking + resolution/S-resolution cho Horn clauses."},
+
+  {id:"LG03", tag:["Logic","Horn clauses"], type:"single",
+   text:"Một Horn clause thường có dạng gần đúng:",
+   options:[
+     "Head :- Body1, Body2, ..., Bodyn.",
+     "if (cond) then ... else ...",
+     "for (i=0; i<n; i++) ...",
+     "class A extends B ..."
+   ],
+   answer:0,
+   explain:"Horn clause dạng rule: head đúng nếu body đúng."},
+
+  {id:"LG04", tag:["Logic","Suy diễn"], type:"single",
+   text:"SLD-resolution (Prolog) thường thực hiện theo hướng:",
+   options:[
+     "Goal-directed: từ truy vấn suy ra cách thỏa mục tiêu (top-down)",
+     "Data-directed: luôn bottom-up cho mọi luật",
+     "Random-walk",
+     "Chỉ chứng minh phản chứng"
+   ],
+   answer:0,
+   explain:"Prolog dùng goal-directed SLD-resolution (top-down) với backtracking."},
+
+  {id:"LG05", tag:["Logic","CWA"], type:"single",
+   text:"Closed World Assumption (CWA) thường hiểu là:",
+   options:[
+     "Những gì không chứng minh được (không có trong KB) coi như sai",
+     "Mọi thứ không biết coi như đúng",
+     "KB luôn đầy đủ và không bao giờ sai",
+     "Không liên quan đến logic programming"
+   ],
+   answer:0,
+   explain:"CWA: not provable => false (thường gắn với negation as failure)."},
+
+  // ==========================
+  // Prolog specifics
+  // ==========================
+  {id:"PL01", tag:["Prolog","Cú pháp"], type:"single",
+   text:"Trong Prolog, dấu chấm (.) ở cuối câu lệnh dùng để:",
+   options:[
+     "Kết thúc fact/rule",
+     "Kết thúc comment",
+     "Nối chuỗi",
+     "Bắt đầu list"
+   ],
+   answer:0,
+   explain:"Mỗi fact/rule kết thúc bằng dấu chấm."},
+
+  {id:"PL02", tag:["Prolog","Cú pháp"], type:"multi",
+   text:"Trong Prolog, điều nào đúng về biến (variable)?",
+   options:[
+     "Biến bắt đầu bằng chữ hoa hoặc dấu gạch dưới _",
+     "Biến bắt đầu bằng chữ thường",
+     "Biến chưa gán có thể được unification với giá trị",
+     "Một biến đã gán có thể “gán lại” sang giá trị khác trong cùng nhánh suy diễn"
+   ],
+   answer:[0,2],
+   explain:"Prolog: variable starts uppercase/_; unification binds. Trong một nhánh, binding là đơn nhất (không reassign), chỉ backtracking mới thử nhánh khác."},
+
+  {id:"PL03", tag:["Prolog","Unification"], type:"single",
+   text:"Trong Prolog, toán tử '=' thực hiện:",
+   options:[
+     "Unification (hợp nhất) hai term",
+     "Cộng số học",
+     "So sánh số học",
+     "Gán theo kiểu imperative"
+   ],
+   answer:0,
+   explain:"'=' là unification, không phải gán imperative."},
+
+  {id:"PL04", tag:["Prolog","Số học"], type:"single",
+   text:"Trong Prolog, biểu thức X is 2+3 có nghĩa:",
+   options:[
+     "Tính 2+3 và gán kết quả vào X (X=5) trong nhánh hiện tại",
+     "Hợp nhất X với term '2+3' (chưa tính)",
+     "So sánh X với 5",
+     "Tạo danh sách [2,3]"
+   ],
+   answer:0,
+   explain:"is: evaluation số học rồi bind X."},
+
+  {id:"PL05", tag:["Prolog","Số học"], type:"multi",
+   text:"Chọn phát biểu đúng về '=' và 'is' trong Prolog:",
+   options:[
+     "X = 2+3 hợp nhất X với term 2+3 (không tính toán số học)",
+     "X is 2+3 bắt buộc 2+3 được tính số học trước",
+     "X is Y+1 có thể chạy khi Y chưa gán (unbound) và tự suy ra Y",
+     "X = 5, X is 2+3 sẽ thất bại vì 5 khác 2+3 (sau khi is tính ra 5 thì lại thành công)"
+   ],
+   answer:[0,1,3],
+   explain:"(1) '=' không tính số học; (2) 'is' tính toán; (3) 'is' cần RHS có giá trị số (Y phải bound); (4) X=5 rồi X is 2+3 sẽ thành công vì RHS=5."},
+
+  {id:"PL06", tag:["Prolog","Backtracking"], type:"single",
+   text:"Backtracking trong Prolog dùng để:",
+   options:[
+     "Thử các lựa chọn khác khi một nhánh suy diễn thất bại",
+     "Tối ưu hoá bộ nhớ heap",
+     "Biên dịch sang C++",
+     "Đảm bảo mọi truy vấn chỉ có một đáp án"
+   ],
+   answer:0,
+   explain:"Backtracking: tìm nghiệm bằng cách quay lui."},
+
+  {id:"PL07", tag:["Prolog","Cut"], type:"single",
+   text:"Toán tử cut (!) trong Prolog thường dùng để:",
+   options:[
+     "Cắt bỏ các lựa chọn thay thế trước đó trong cùng predicate, hạn chế backtracking",
+     "Tạo ra nhiều nghiệm hơn",
+     "Đảo thứ tự danh sách",
+     "Định nghĩa biến mới"
+   ],
+   answer:0,
+   explain:"Cut prunes choice points."},
+
+  {id:"PL08", tag:["Prolog","Negation"], type:"single",
+   text:"\\+ Goal trong Prolog thường được hiểu là:",
+   options:[
+     "Negation as failure: Goal không chứng minh được thì \\+ Goal đúng",
+     "Phủ định cổ điển trong logic mệnh đề (always sound & complete)",
+     "Toán tử XOR",
+     "Lệnh dừng chương trình"
+   ],
+   answer:0,
+   explain:"\\+ là negation as failure (gắn CWA), không phải phủ định cổ điển hoàn hảo."},
+
+  // ==========================
+  // Prolog Exercises / Code
+  // ==========================
+  {id:"PL09", tag:["Prolog","Bài tập","Fact/Rule"], type:"single",
+   text:"Cho fact: parent(alice,bob). parent(bob,carol). Quy tắc grandparent(X,Z) :- parent(X,Y), parent(Y,Z). Hỏi truy vấn grandparent(alice,carol) ?",
+   options:["Thành công (true)","Thất bại (false)","Lỗi cú pháp","Không xác định"],
+   answer:0,
+   explain:"alice->bob và bob->carol nên alice là grandparent của carol."},
+
+  {id:"PL10", tag:["Prolog","Bài tập","Unification"], type:"single",
+   text:"Unification của term f(X,2) với f(1,Y) cho ra:",
+   options:["X=1, Y=2","X=2, Y=1","Thất bại","X=Y"],
+   answer:0,
+   explain:"Khớp vị trí 1: X=1; vị trí 2: Y=2."},
+
+  {id:"PL11", tag:["Prolog","Bài tập","List"], type:"single",
+   text:"Trong Prolog, biểu thức [H|T] biểu diễn:",
+   options:[
+     "Danh sách có head H và tail T",
+     "Danh sách rỗng",
+     "Cặp (tuple) 2 phần tử",
+     "Hằng số ký tự"
+   ],
+   answer:0,
+   explain:"List cons: head/tail."},
+
+  {id:"PL12", tag:["Prolog","Bài tập","List"], type:"single",
+   text:"Unification: [H|T] = [1,2,3] cho ra:",
+   options:["H=1, T=[2,3]","H=[1,2], T=3","H=1, T=2","Thất bại"],
+   answer:0,
+   explain:"Head=1, tail=[2,3]."},
+
+  {id:"PL13", tag:["Prolog","Bài tập","append"], type:"single",
+   text:"Với định nghĩa chuẩn append([],L,L). append([H|T],L,[H|R]) :- append(T,L,R). Truy vấn append([1,2],[3,4],X) cho ra:",
+   options:["X=[1,2,3,4]","X=[3,4,1,2]","X=[1,2]","Thất bại"],
+   answer:0,
+   explain:"append nối danh sách."},
+
+  {id:"PL14", tag:["Prolog","Bài tập","append"], type:"multi",
+   text:"Với append/3 như trên, truy vấn append(A,B,[1,2]) có thể cho những nghiệm nào?",
+   options:[
+     "A=[], B=[1,2]",
+     "A=[1], B=[2]",
+     "A=[1,2], B=[]",
+     "A=[2], B=[1]"
+   ],
+   answer:[0,1,2],
+   explain:"append phân tách prefix/suffix đúng thứ tự; A=[2],B=[1] không tạo [1,2]."},
+
+  {id:"PL15", tag:["Prolog","Bài tập","member"], type:"single",
+   text:"Định nghĩa member(X,[X|_]). member(X,[_|T]) :- member(X,T). Truy vấn member(2,[1,2,3]) sẽ:",
+   options:["Thành công","Thất bại","Lỗi kiểu","Không dừng"],
+   answer:0,
+   explain:"2 là phần tử của list."},
+
+  {id:"PL16", tag:["Prolog","Bài tập","member"], type:"multi",
+   text:"Truy vấn member(X,[a,b]) có thể sinh ra các nghiệm nào (theo backtracking)?",
+   options:["X=a","X=b","X=c","Không có nghiệm"],
+   answer:[0,1],
+   explain:"member liệt kê từng phần tử: a rồi b."},
+
+  {id:"PL17", tag:["Prolog","Bài tập","Cut"], type:"single",
+   text:"Xét: max(X,Y,X) :- X>=Y, !. max(_,Y,Y). max(3,5,M) cho M = ?",
+   options:["5","3","Thất bại","2"],
+   answer:0,
+   explain:"3>=5 sai -> vào rule 2 -> M=5."},
+
+  {id:"PL18", tag:["Prolog","Bài tập","Cut"], type:"single",
+   text:"Với max/3 như trên, max(5,3,M) cho M = ?",
+   options:["5","3","Thất bại","0"],
+   answer:0,
+   explain:"5>=3 đúng, cut chặn nhánh khác, M=5."},
+
+  {id:"PL19", tag:["Prolog","Bài tập","Negation"], type:"single",
+   text:"Giả sử KB có fact bird(tweety). và không có fact penguin(tweety). Nếu rule fly(X) :- bird(X), \\+ penguin(X). thì fly(tweety) ?",
+   options:["Thành công (true)","Thất bại (false)","Lỗi cú pháp","Không xác định"],
+   answer:0,
+   explain:"bird(tweety) đúng, \\+ penguin(tweety) đúng theo NAF => fly(tweety) đúng."},
+
+  {id:"PL20", tag:["Prolog","Bài tập","Arithmetic"], type:"single",
+   text:"Trong Prolog, truy vấn 3 =:= 1+2 có ý nghĩa:",
+   options:[
+     "So sánh số học sau khi tính toán (đúng)",
+     "Unification term (3 với 1+2)",
+     "Gán giá trị",
+     "Nối danh sách"
+   ],
+   answer:0,
+   explain:"=:= là so sánh số học."},
+
+  {id:"PL21", tag:["Prolog","Bài tập","Arithmetic"], type:"multi",
+   text:"Chọn các toán tử so sánh số học thường gặp trong Prolog:",
+   options:["=:= (bằng số học)","= (unification)","=< (nhỏ hơn hoặc bằng)",">= (lớn hơn hoặc bằng)"],
+   answer:[0,2,3],
+   explain:"=:=, =<, >= là so sánh số học; '=' là unification."},
+
+  // ==========================
+  // Mixed / compare paradigms
+  // ==========================
+  {id:"MX01", tag:["So sánh","FP"], type:"multi",
+   text:"So với imperative, FP thường khác ở điểm:",
+   options:[
+     "Ưu tiên biểu thức (expression) hơn câu lệnh (statement)",
+     "Hạn chế thay đổi trạng thái",
+     "Luôn bỏ qua type system",
+     "Thường dùng hàm bậc cao và composition"
+   ],
+   answer:[0,1,3],
+   explain:"FP thiên expression, hạn chế mutable state, hay dùng HOF/composition; không có chuyện bỏ type system."},
+
+  {id:"MX02", tag:["So sánh","Logic"], type:"multi",
+   text:"So với imperative, logic programming thường khác ở điểm:",
+   options:[
+     "Lập trình viên mô tả 'cái gì đúng' thay vì 'làm thế nào để tính' (declarative)",
+     "Hệ suy diễn tự tìm nghiệm bằng unification + backtracking",
+     "Chủ yếu dùng vòng lặp for và gán biến",
+     "Có thể có nhiều nghiệm cho một truy vấn"
+   ],
+   answer:[0,1,3],
+   explain:"Logic/Prolog là declarative, hệ tìm nghiệm, truy vấn có thể có nhiều đáp án."},
+
+  // ==========================
+  // More code-style questions
+  // ==========================
+  {id:"FP20", tag:["FP","Bài tập","Code"], type:"single",
+   text:"Trong ngôn ngữ hàm thuần, biểu thức let x = 5 in (x + x) thường bằng:",
+   options:["10","5","25","0"],
+   answer:0,
+   explain:"x=5 => x+x=10."},
+
+  {id:"FP21", tag:["FP","Bài tập","Code"], type:"single",
+   text:"Với hàm compose(f,g)(x) = f(g(x)), compose((+1),(*2))(3) bằng:",
+   options:["7","8","6","5"],
+   answer:0,
+   explain:"g(x)=2x => g(3)=6; f=+1 => 7."},
+
+  {id:"FP22", tag:["FP","Bài tập","Code"], type:"single",
+   text:"Giả sử list comprehension (Haskell): [x*2 | x <- [1..4], x `mod` 2 == 0] cho ra:",
+   options:["[4,8]","[2,4,6,8]","[1,2,3,4]","[8,4]"],
+   answer:0,
+   explain:"Chỉ lấy x chẵn 2,4 => nhân 2: 4,8."},
+
+  {id:"PL22", tag:["Prolog","Bài tập","Code"], type:"single",
+   text:"Xét code Prolog:",
+   code:"p(X) :- q(X).\nq(a).\nq(b).",
+   options:["Truy vấn p(X) sinh nghiệm X=a rồi X=b","p(X) chỉ có nghiệm X=a","p(X) thất bại","p(X) gây lỗi"],
+   answer:0,
+   explain:"p(X) gọi q(X); q có 2 fact => 2 nghiệm theo backtracking."},
+
+  {id:"PL23", tag:["Prolog","Bài tập","Code"], type:"multi",
+   text:"Xét code Prolog:",
+   code:"r(X) :- s(X), !.\ns(a).\ns(b).",
+   options:[
+     "Truy vấn r(X) chỉ trả về X=a (do cut)",
+     "Truy vấn r(X) trả về X=a rồi X=b",
+     "Cut loại bỏ backtracking sau khi s(X) thành công lần đầu",
+     "Cut làm chương trình luôn thất bại"
+   ],
+   answer:[0,2],
+   explain:"s(X) cho X=a trước; cut chặn lựa chọn khác => chỉ X=a."},
+
+  {id:"PL24", tag:["Prolog","Bài tập","Code"], type:"single",
+   text:"Trong Prolog, truy vấn X = [1|[2,3]] sẽ cho X = ?",
+   options:["[1,2,3]","[1|[2,3]] (không phải list chuẩn)","[2,3,1]","Thất bại"],
+   answer:0,
+   explain:"[1|[2,3]] là biểu diễn cons hợp lệ => [1,2,3]."},
+
+  {id:"PL25", tag:["Prolog","Bài tập","Code"], type:"single",
+   text:"Xét:",
+   code:"len([],0).\nlen([_|T],N) :- len(T,N1), N is N1+1.",
+   options:["len([a,b,c],N) cho N=3","len([a,b,c],N) cho N=2","len([a,b,c],N) thất bại","len([a,b,c],N) không dừng"],
+   answer:0,
+   explain:"Đếm phần tử list, N=3."},
+
+  {id:"PL26", tag:["Prolog","Bài tập","Code"], type:"multi",
+   text:"Trong định nghĩa len/2 ở trên, phát biểu nào đúng?",
+   options:[
+     "Dùng is vì cần tính số học",
+     "Nếu thay 'N is N1+1' bằng 'N = N1+1' thì N sẽ là biểu thức, không được tính",
+     "len/2 là ví dụ recursion trên list",
+     "len/2 là tail-recursive theo định nghĩa này"
+   ],
+   answer:[0,1,2],
+   explain:"len/2 dùng recursion; với N is N1+1 là recursion không đuôi (còn phép tính sau lời gọi? thực tế phép is ở sau len(T,N1) nên không tail-recursive)."}
+];
+
+const CHAPTERS = [
+  { key:"ch1", name:"Chương 1 – Giới thiệu", bank:BANK_CH1 },
+  { key:"ch2", name:"Chương 2 – Kiểu dữ liệu", bank:BANK_CH2 },
+  { key:"ch3", name:"Chương 3 – Cấu trúc điều khiển", bank:BANK_CH3 },
+  { key:"ch4", name:"Chương 4 – Chương trình con", bank:BANK_CH4 },
+  { key:"ch5", name:"Chương 5 – FP/Logic/Prolog", bank:BANK_BONUS },
+];
+
+/* =========================================================
+   1) TIỆN ÍCH
+   ========================================================= */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+const pad2 = (n) => String(n).padStart(2,'0');
+function shuffleInPlace(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+function formatMMSS(seconds){
+  const m = Math.floor(seconds/60);
+  const s = seconds%60;
+  return `${pad2(m)}:${pad2(s)}`;
+}
+function nowTs(){ return Date.now(); }
+function uniqSorted(nums){
+  const s = Array.from(new Set(nums.map(x=>Number(x)).filter(x=>Number.isFinite(x))));
+  s.sort((a,b)=>a-b);
+  return s;
+}
+function arrEq(a,b){
+  if(a===b) return true;
+  if(!Array.isArray(a) || !Array.isArray(b)) return false;
+  if(a.length!==b.length) return false;
+  for(let i=0;i<a.length;i++) if(a[i]!==b[i]) return false;
+  return true;
+}
+function deepClone(obj){
+  if(typeof structuredClone === "function") return structuredClone(obj);
+  return JSON.parse(JSON.stringify(obj));
+}
+function escapeHtml(s){
+  return String(s)
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;")
+    .replaceAll("'","&#039;");
+}
+
+/* =========================================================
+   2) STATE & PERSIST
+   ========================================================= */
+const STORAGE_KEY = "nnlt_index_allchapters_state_v1";
+let state = {
+  screen:"setup",
+  mode:"exam",
+  numQs:60,
+  minutes:50,
+  maxPoints:10,
+  shuffle:true,
+  persist:true,
+  instant:true,
+  strictMulti:true,
+  enabledChapters:[],
+  questions:[],
+  qIndex:0,
+  answers:{},   // single: number; multi: number[]
+  startTs:null,
+  endTs:null,
+  timeLeft:null,
+  timerHandle:null,
+};
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    if(!s || typeof s !== "object") return false;
+    state = {...state, ...s};
+    return true;
+  }catch(e){ return false; }
+}
+function saveState(){
+  if(!state.persist) return;
+  const snap = {...state};
+  snap.timerHandle = null;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
+}
+function clearState(){ localStorage.removeItem(STORAGE_KEY); }
+
+/* =========================================================
+   3) CHAPTER PICKER & COUNTS
+   ========================================================= */
+function renderChapterPicker(){
+  const box = $("#chapterPicker");
+  box.innerHTML = "";
+  if(state.enabledChapters.length === 0) state.enabledChapters = CHAPTERS.map(c=>c.key);
+
+  CHAPTERS.forEach(ch=>{
+    const wrap = document.createElement("label");
+    wrap.className = "tag";
+    wrap.style.cursor = "pointer";
+    wrap.style.display = "inline-flex";
+    wrap.style.alignItems = "center";
+    wrap.style.gap = "8px";
+    wrap.innerHTML = `<input type="checkbox"> <span>${escapeHtml(ch.name)}</span>`;
+    box.appendChild(wrap);
+
+    const cb = wrap.querySelector("input");
+    cb.checked = state.enabledChapters.includes(ch.key);
+    cb.addEventListener("change", ()=>{
+      if(cb.checked){
+        if(!state.enabledChapters.includes(ch.key)) state.enabledChapters.push(ch.key);
+      }else{
+        state.enabledChapters = state.enabledChapters.filter(x=>x!==ch.key);
+        if(state.enabledChapters.length===0){
+          state.enabledChapters = CHAPTERS.map(c=>c.key);
+          $$("#chapterPicker input[type=checkbox]").forEach(x=>x.checked=true);
+        }
+      }
+      updateCounts();
+      saveState();
+    });
+  });
+}
+
+function totalBankCount(){
+  return CHAPTERS.reduce((acc,ch)=>acc + (ch.bank?.length || 0), 0);
+}
+function filteredChapters(){
+  const set = new Set(state.enabledChapters);
+  return CHAPTERS.filter(ch=>set.has(ch.key));
+}
+function updateCounts(){
+  $("#bankCount").textContent = String(totalBankCount());
+  const chs = filteredChapters();
+  const totalAvail = chs.reduce((acc,ch)=>acc + (ch.bank?.length || 0), 0);
+  $("#pickCount").textContent = String(Math.min(state.numQs, totalAvail));
+}
+
+/* =========================================================
+   4) SELECTION: chia đều theo chương (mục)
+   ========================================================= */
+function normalizeQuestion(q, chapterKey, chapterName){
+  const qq = deepClone(q);
+  qq.chapterKey = chapterKey;
+  qq.chapterName = chapterName;
+  if(!qq.tag) qq.tag = [];
+  if(!Array.isArray(qq.tag)) qq.tag = [String(qq.tag)];
+  qq.tag = [chapterName, ...qq.tag];
+  if(!qq.type) qq.type = "single";
+  if(qq.type !== "multi") qq.type = "single";
+  if(qq.type === "multi") qq.answer = uniqSorted(qq.answer || []);
+  if(!qq.code) qq.code = "";
+  if(!qq.explain) qq.explain = "";
+  return qq;
+}
+
+function shuffleOptions(q){
+  const opts = q.options.map((text, idx)=>({text, idx}));
+  shuffleInPlace(opts);
+  q.options = opts.map(o=>o.text);
+
+  if(q.type === "multi"){
+    const origSet = new Set(q.answer);
+    const newAns = [];
+    opts.forEach((o, newIdx)=>{ if(origSet.has(o.idx)) newAns.push(newIdx); });
+    q.answer = uniqSorted(newAns);
+  }else{
+    q.answer = opts.findIndex(o=>o.idx === q.answer);
+  }
+}
+
+function pickEvenly(totalN){
+  const chs = filteredChapters().map(ch=>({
+    ...ch,
+    pool: (ch.bank || []).map(q=>normalizeQuestion(q, ch.key, ch.name))
+  }));
+
+  if(state.shuffle){
+    chs.forEach(ch=>shuffleInPlace(ch.pool));
+  }
+
+  const selected = [];
+  const k = chs.length;
+  if(k === 0) return selected;
+
+  const base = Math.floor(totalN / k);
+  let rem = totalN % k;
+
+  for(const ch of chs){
+    let want = base + (rem>0 ? 1 : 0);
+    if(rem>0) rem -= 1;
+
+    const take = ch.pool.splice(0, Math.min(want, ch.pool.length));
+    selected.push(...take);
+  }
+
+  if(selected.length < totalN){
+    const rest = [];
+    chs.forEach(ch=>rest.push(...ch.pool));
+    if(state.shuffle) shuffleInPlace(rest);
+    selected.push(...rest.slice(0, totalN - selected.length));
+  }
+
+  if(selected.length > totalN) selected.length = totalN;
+
+  if(state.shuffle) shuffleInPlace(selected);
+  if(state.shuffle) selected.forEach(q=>shuffleOptions(q));
+
+  return selected;
+}
+
+/* =========================================================
+   5) SCREEN
+   ========================================================= */
+function show(screen){
+  state.screen = screen;
+  $("#setup").classList.toggle("hide", screen !== "setup");
+  $("#quiz").classList.toggle("hide", screen !== "quiz");
+  $("#result").classList.toggle("hide", screen !== "result");
+  $("#bank").classList.toggle("hide", screen !== "bank");
+  $("#mainTitle").textContent =
+    screen === "setup" ? "Thiết lập" :
+    screen === "quiz"  ? "Làm bài" :
+    screen === "result"? "Kết quả" : "Ngân hàng";
+  saveState();
+}
+
+/* =========================================================
+   6) QUIZ
+   ========================================================= */
+function clampInt(v, min, max){
+  const n = parseInt(v, 10);
+  if(Number.isNaN(n)) return min;
+  return Math.max(min, Math.min(max, n));
+}
+
+function startQuiz(){
+  state.mode = $("#mode").value;
+  state.numQs = clampInt($("#numQs").value, 5, totalBankCount());
+  state.minutes = clampInt($("#minutes").value, 1, 999);
+  state.maxPoints = clampInt($("#maxPoints").value, 1, 1000);
+  state.shuffle = $("#shuffle").checked;
+  state.persist = $("#persist").checked;
+  state.instant = $("#instant").checked;
+  state.strictMulti = $("#strictMulti").checked;
+
+  const chs = filteredChapters();
+  const totalAvail = chs.reduce((acc,ch)=>acc + (ch.bank?.length || 0), 0);
+  const N = Math.min(state.numQs, totalAvail);
+
+  state.questions = pickEvenly(N);
+  state.qIndex = 0;
+  state.answers = {};
+  state.startTs = nowTs();
+  state.endTs = null;
+
+  if(state.mode === "exam"){
+    state.timeLeft = state.minutes * 60;
+    startTimer();
+  }else{
+    state.timeLeft = null;
+    stopTimer();
+  }
+
+  renderQuestion();
+  show("quiz");
+}
+
+function startStandardExam(){
+  $("#mode").value = "exam";
+  $("#numQs").value = 60;
+  $("#minutes").value = 50;
+  $("#maxPoints").value = 10;
+  $("#shuffle").checked = true;
+  $("#instant").checked = true;
+  $("#strictMulti").checked = true;
+  startQuiz();
+}
+
+function startTimer(){
+  stopTimer();
+  $("#timerPill").classList.remove("hide");
+  tickTimer();
+  state.timerHandle = setInterval(()=>{
+    state.timeLeft -= 1;
+    tickTimer();
+    if(state.timeLeft <= 0) finishQuiz(true);
+    saveState();
+  }, 1000);
+}
+function stopTimer(){
+  if(state.timerHandle){
+    clearInterval(state.timerHandle);
+    state.timerHandle = null;
+  }
+  $("#timerPill").classList.add("hide");
+}
+function tickTimer(){
+  const t = Math.max(0, state.timeLeft ?? 0);
+  $("#timer").textContent = formatMMSS(t);
+}
+function currentQ(){ return state.questions[state.qIndex]; }
+
+function isCorrect(q, userAns){
+  if(q.type === "multi"){
+    const ua = Array.isArray(userAns) ? uniqSorted(userAns) : [];
+    const ca = uniqSorted(q.answer);
+    if(state.strictMulti) return arrEq(ua, ca);
+    if(ua.length === 0) return false;
+    const cset = new Set(ca);
+    return ua.every(x=>cset.has(x));
+  }
+  return (typeof userAns === "number" && userAns === q.answer);
+}
+
+function countCorrect(){
+  let c=0;
+  for(const q of state.questions){
+    const ua = state.answers[q.id];
+    if(isCorrect(q, ua)) c += 1;
+  }
+  return c;
+}
+function pointsPerQuestion(){
+  const total = state.questions.length || 1;
+  return state.maxPoints / total;
+}
+function totalPoints(){
+  return countCorrect() * pointsPerQuestion();
+}
+
+function hideFeedbackAndMarks(){
+  $("#feedback").classList.add("hide");
+  $$("#options .opt").forEach(x=>x.classList.remove("correct","wrong"));
+}
+
+function showFeedback(){
+  const q = currentQ();
+  const ua = state.answers[q.id];
+
+  const hasChoice = (q.type === "multi") ? (Array.isArray(ua) && ua.length>0) : (typeof ua === "number");
+  if(!hasChoice){
+    hideFeedbackAndMarks();
+    return;
+  }
+
+  const ok = isCorrect(q, ua);
+
+  const correctSet = new Set(q.type === "multi" ? q.answer : [q.answer]);
+  const userSet = new Set(
+    q.type === "multi"
+      ? (Array.isArray(ua) ? ua : [])
+      : (typeof ua === "number" ? [ua] : [])
+  );
+
+  $$("#options .opt").forEach((node, idx)=>{
+    node.classList.remove("correct","wrong");
+    if(correctSet.has(idx)) node.classList.add("correct");
+    if(userSet.has(idx) && !correctSet.has(idx)) node.classList.add("wrong");
+  });
+
+  const fb = $("#feedback");
+  fb.classList.remove("hide","good","bad");
+  fb.classList.add(ok ? "good" : "bad");
+
+  const keys = ["A","B","C","D","E","F","G","H"];
+  const correctKeys = Array.from(correctSet).sort((a,b)=>a-b).map(i=>keys[i] ?? (i+1)).join(", ");
+  const userKeys = Array.from(userSet).sort((a,b)=>a-b).map(i=>keys[i] ?? (i+1)).join(", ") || "—";
+
+  fb.innerHTML = `
+    <div class="status">${ok ? "Đúng" : "Sai"} · Đáp án đúng: ${correctKeys}</div>
+    <div class="exp">${escapeHtml(q.explain || "")}</div>
+    <div class="muted small" style="margin-top:8px">Bạn chọn: <b style="color:var(--text)">${userKeys}</b></div>
+    <div class="muted small" style="margin-top:6px">Chương: <b style="color:var(--text)">${escapeHtml(q.chapterName || "")}</b></div>
+  `;
+}
+
+function updateNavHint(){
+  const q = currentQ();
+  const ua = state.answers[q.id];
+  const answered = Object.keys(state.answers).length;
+
+  if(state.mode === "exam"){
+    $("#navHint").textContent = `Đã trả lời ${answered}/${state.questions.length} · Có thể quay lại trước khi nộp bài.`;
+    return;
+  }
+  const hasChoice = (q.type === "multi") ? (Array.isArray(ua) && ua.length>0) : (typeof ua === "number");
+  $("#navHint").textContent = hasChoice
+    ? "Bạn có thể đổi đáp án; hệ thống sẽ chấm lại ngay."
+    : "Chọn đáp án để tiếp tục.";
+}
+
+function renderQuestion(){
+  const q = currentQ();
+  if(!q) return;
+
+  $("#qPos").textContent = String(state.qIndex + 1);
+  $("#qTotal").textContent = String(state.questions.length);
+  $("#kpiCorrect").textContent = String(countCorrect());
+  $("#kpiPoints").textContent = totalPoints().toFixed(2);
+  $("#kpiMaxPoints").textContent = String(state.maxPoints);
+
+  const tagsBox = $("#qTags");
+  tagsBox.innerHTML = "";
+  (q.tag || []).forEach(t=>{
+    const el = document.createElement("span");
+    el.className = "tag";
+    el.textContent = t;
+    tagsBox.appendChild(el);
+  });
+
+  $("#qText").textContent = q.text;
+
+  const codeBox = $("#qCode");
+  if(q.code){
+    codeBox.textContent = q.code;
+    codeBox.classList.remove("hide");
+  }else{
+    codeBox.classList.add("hide");
+    codeBox.textContent = "";
+  }
+
+  $("#qTypeHint").textContent = (q.type === "multi")
+    ? "Loại câu: CHỌN NHIỀU đáp án đúng."
+    : "Loại câu: CHỌN 1 đáp án đúng.";
+
+  const opts = $("#options");
+  opts.innerHTML = "";
+  const keys = ["A","B","C","D","E","F","G","H"];
+
+  const stored = state.answers[q.id];
+  const selectedSet = new Set(Array.isArray(stored) ? stored : (typeof stored==="number" ? [stored] : []));
+
+  q.options.forEach((optText, idx)=>{
+    const opt = document.createElement("label");
+    opt.className = "opt";
+    const inputType = (q.type === "multi") ? "checkbox" : "radio";
+    opt.innerHTML = `
+      <input type="${inputType}" name="opt" value="${idx}">
+      <div class="lbl"><span class="key">${keys[idx] ?? (idx+1)}</span>${escapeHtml(optText)}</div>
+    `;
+    opts.appendChild(opt);
+
+    const input = opt.querySelector("input");
+    input.checked = selectedSet.has(idx);
+
+    input.addEventListener("change", ()=>{
+      if(q.type === "multi"){
+        const all = Array.from($$("#options input[type=checkbox]"))
+          .filter(x=>x.checked)
+          .map(x=>Number(x.value));
+        state.answers[q.id] = uniqSorted(all);
+      }else{
+        state.answers[q.id] = idx;
+      }
+      saveState();
+      if(state.instant) showFeedback();
+      else hideFeedbackAndMarks();
+      updateNavHint();
+      $("#kpiCorrect").textContent = String(countCorrect());
+      $("#kpiPoints").textContent = totalPoints().toFixed(2);
+    });
+  });
+
+  $("#btnPrev").disabled = state.qIndex === 0;
+  $("#btnNext").disabled = state.qIndex === state.questions.length - 1;
+
+  if(state.instant) showFeedback();
+  else hideFeedbackAndMarks();
+
+  updateNavHint();
+}
+
+function nextQ(){
+  if(state.qIndex < state.questions.length-1){
+    state.qIndex += 1;
+    renderQuestion();
+    saveState();
+  }
+}
+function prevQ(){
+  if(state.qIndex > 0){
+    state.qIndex -= 1;
+    renderQuestion();
+    saveState();
+  }
+}
+
+function finishQuiz(auto=false){
+  state.endTs = nowTs();
+  stopTimer();
+  show("result");
+  renderResult(auto);
+  saveState();
+}
+
+function renderResult(autoFinish){
+  const total = state.questions.length;
+  const correct = countCorrect();
+  const pct = Math.round((correct/total)*100);
+  const pts = totalPoints();
+
+  $("#scoreLine").textContent = pts.toFixed(2);
+  $("#scoreMax").textContent = String(state.maxPoints);
+  $("#scoreCorrect").textContent = String(correct);
+  $("#scoreTotal").textContent = String(total);
+  $("#scorePct").textContent = `${pct}%`;
+
+  const spentSec = Math.max(0, Math.round(((state.endTs ?? nowTs()) - (state.startTs ?? nowTs()))/1000));
+  $("#timeSpent").textContent = formatMMSS(spentSec);
+
+  const modeLabel = state.mode === "practice" ? "Luyện tập" : "Thi thử";
+  const note = autoFinish ? " (hết giờ)" : "";
+  $("#resultMeta").textContent = `${modeLabel}${note} · ${new Date(state.startTs).toLocaleString('vi-VN')}`;
+
+  const box = $("#review");
+  box.innerHTML = "";
+  const keys = ["A","B","C","D","E","F","G","H"];
+
+  state.questions.forEach((q, idx)=>{
+    const ua = state.answers[q.id];
+    const ok = isCorrect(q, ua);
+
+    const userSet = new Set(
+      q.type === "multi"
+        ? (Array.isArray(ua) ? ua : [])
+        : (typeof ua === "number" ? [ua] : [])
+    );
+    const correctSet = new Set(q.type === "multi" ? q.answer : [q.answer]);
+
+    const selKeys = Array.from(userSet).sort((a,b)=>a-b).map(i=>keys[i] ?? (i+1)).join(", ") || "—";
+    const corKeys = Array.from(correctSet).sort((a,b)=>a-b).map(i=>keys[i] ?? (i+1)).join(", ");
+
+    const wrap = document.createElement("div");
+    wrap.className = "review-item";
+    wrap.innerHTML = `
+      <h4>Câu ${idx+1}: ${escapeHtml(q.text)}</h4>
+      <div class="meta">
+        <span class="tag">${escapeHtml(q.chapterName || "")}</span>
+        <span class="tag">${q.type === "multi" ? "Nhiều đáp án" : "1 đáp án"}</span>
+        ${(q.tag||[]).slice(1).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join(" ")}
+      </div>
+      ${q.code ? `<div class="code">${escapeHtml(q.code)}</div>` : ""}
+      <div class="ans">
+        Trạng thái: <b style="color:${ok ? 'var(--good)' : 'var(--bad)'}">${ok ? "Đúng" : "Sai"}</b><br/>
+        Bạn chọn: <b>${selKeys}</b> · Đúng: <b>${corKeys}</b>
+      </div>
+      <div class="feedback ${ok ? 'good' : 'bad'}" style="margin-top:10px">
+        <div class="status">Giải thích</div>
+        <div class="exp">${escapeHtml(q.explain || "")}</div>
+      </div>
+    `;
+    box.appendChild(wrap);
+  });
+}
+
+function renderBankPreview(){
+  const box = $("#bankList");
+  box.innerHTML = "";
+  const keys = ["A","B","C","D","E","F","G","H"];
+
+  CHAPTERS.forEach(ch=>{
+    const head = document.createElement("div");
+    head.className = "review-item";
+    head.innerHTML = `<h4>${escapeHtml(ch.name)}</h4><div class="meta">Số câu: <b>${(ch.bank||[]).length}</b></div>`;
+    box.appendChild(head);
+
+    (ch.bank || []).forEach((rawQ)=>{
+      const q = normalizeQuestion(rawQ, ch.key, ch.name);
+      const cor = (q.type === "multi")
+        ? uniqSorted(q.answer).map(i=>keys[i] ?? (i+1)).join(", ")
+        : (keys[q.answer] ?? (q.answer+1));
+      const wrap = document.createElement("div");
+      wrap.className = "review-item";
+      wrap.innerHTML = `
+        <h4 class="small">${escapeHtml(q.id)} · ${escapeHtml(q.text)}</h4>
+        <div class="meta">${(q.tag||[]).slice(1).map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join(" ")}</div>
+        ${q.code ? `<div class="code">${escapeHtml(q.code)}</div>` : ""}
+        <div class="ans">Đáp án đúng: <b>${cor}</b></div>
+      `;
+      box.appendChild(wrap);
+    });
+  });
+}
+
+/* =========================================================
+   7) WIRES & INIT
+   ========================================================= */
+function wire(){
+  $("#btnStart").addEventListener("click", startQuiz);
+  $("#btnStandard").addEventListener("click", startStandardExam);
+
+  $("#btnNext").addEventListener("click", nextQ);
+  $("#btnPrev").addEventListener("click", prevQ);
+  $("#btnFinish").addEventListener("click", ()=>finishQuiz(false));
+
+  $("#btnExit").addEventListener("click", ()=>{
+    if(confirm("Thoát về thiết lập? Tiến độ sẽ được lưu nếu bạn bật “Lưu tiến độ”.")){
+      stopTimer();
+      show("setup");
+    }
+  });
+
+  $("#btnRestart").addEventListener("click", startQuiz);
+  $("#btnBackSetup").addEventListener("click", ()=>show("setup"));
+
+  $("#btnPreview").addEventListener("click", ()=>{
+    renderBankPreview();
+    show("bank");
+  });
+  $("#btnBackFromBank").addEventListener("click", ()=>show("setup"));
+
+  $("#btnClear").addEventListener("click", ()=>{
+    if(confirm("Xóa toàn bộ tiến độ đã lưu?")){
+      clearState();
+      stopTimer();
+      location.reload();
+    }
+  });
+
+  $("#numQs").addEventListener("input", ()=>{
+    state.numQs = clampInt($("#numQs").value, 5, totalBankCount());
+    updateCounts(); saveState();
+  });
+  $("#mode").addEventListener("change", ()=>{ state.mode = $("#mode").value; saveState(); });
+  $("#minutes").addEventListener("input", ()=>{ state.minutes = clampInt($("#minutes").value, 1, 999); saveState(); });
+  $("#maxPoints").addEventListener("input", ()=>{ state.maxPoints = clampInt($("#maxPoints").value, 1, 1000); saveState(); });
+  $("#shuffle").addEventListener("change", ()=>{ state.shuffle = $("#shuffle").checked; saveState(); });
+  $("#persist").addEventListener("change", ()=>{ state.persist = $("#persist").checked; saveState(); });
+  $("#instant").addEventListener("change", ()=>{ state.instant = $("#instant").checked; saveState(); });
+  $("#strictMulti").addEventListener("change", ()=>{ state.strictMulti = $("#strictMulti").checked; saveState(); });
+
+  document.addEventListener("keydown", (e)=>{
+    if(state.screen !== "quiz") return;
+    if(e.key === "ArrowRight") nextQ();
+    if(e.key === "ArrowLeft") prevQ();
+  });
+}
+
+function init(){
+  const had = loadState();
+
+  renderChapterPicker();
+
+  $("#mode").value = state.mode;
+  $("#numQs").value = state.numQs;
+  $("#minutes").value = state.minutes;
+  $("#maxPoints").value = state.maxPoints;
+  $("#shuffle").checked = !!state.shuffle;
+  $("#persist").checked = !!state.persist;
+  $("#instant").checked = !!state.instant;
+  $("#strictMulti").checked = !!state.strictMulti;
+
+  updateCounts();
+  show(state.screen || "setup");
+
+  if(had && state.screen === "quiz" && state.questions?.length){
+    if(state.mode === "exam"){
+      if(typeof state.timeLeft !== "number") state.timeLeft = state.minutes * 60;
+      startTimer();
+    }
+    renderQuestion();
+  }
+  if(had && state.screen === "result") renderResult(false);
+  if(had && state.screen === "bank") renderBankPreview();
+
+  wire();
+}
+init();
+</script>
+</body>
+</html>
